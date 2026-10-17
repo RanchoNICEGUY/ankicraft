@@ -1,72 +1,73 @@
-# LC Learning · Anki 小工坊
+# LC Learning · Anki Workshop
 
-围绕 Anki 的 AI 平台：把文本 / Word 一键生成带模板的 Anki 卡片，导出可直接导入的 `.apkg`。
+[中文](README.zh-CN.md)
 
-在线地址：**https://lanche.website**
+An AI platform for Anki: turn text or Word documents into templated Anki cards in one click, exported as import-ready `.apkg` files.
 
-| 路径 | 是什么 |
+Live site: **https://lanche.website**
+
+| Path | What it is |
 |---|---|
-| `/` | 门户页（个人简介） |
-| `/intro` | 产品介绍 |
-| `/app` 与 `/AI-Anki` | 工具页（`/AI-Anki` 是对外推广用的落地入口） |
-| `/guide` | 用户手册 |
-| `/status` | 管理后台（需 `ADMIN_USER` / `ADMIN_PASS`） |
-| `/status/copy` | 站点文案编辑器（同 `/status` 账号） |
-| `/docs/<随机串>` | 私有 Notion 文稿镜像站，入口路径在 `.env` 的 `MIRROR_SLUG`，不在本文件列出 |
+| `/` | Portal (personal profile) |
+| `/intro` | Product intro |
+| `/app` & `/AI-Anki` | The tool page (`/AI-Anki` is the public landing entry) |
+| `/guide` | User manual |
+| `/status` | Admin panel (requires `ADMIN_USER` / `ADMIN_PASS`) |
+| `/status/copy` | Site-copy editor (same account as `/status`) |
+| `/docs/<random>` | Private Notion mirror; the entry path lives in `.env` `MIRROR_SLUG`, not listed here |
 
 ---
 
-## 当前状态
+## Status
 
-已上线并跑通完整闭环：**输入 → 选模板 → AI 质检 → 词典补全 → 导出 .apkg → 付费充值**。
+Live and running the full loop: **input → pick template → AI quality check → dictionary enrichment → export `.apkg` → pay/recharge**.
 
-| 模块 | 状态 |
+| Module | Status |
 |---|---|
-| 卡片生成（文本 / Word） | ✅ |
-| 模板库（15 套：7 自研 + 4 anki-prettify 系列 + 4 互动题型） | ✅ |
-| A 类质检（结构 / cloze 语法 / 最小信息量） | ✅ |
-| MDX 词典补全 + 词典式排版 | ✅ |
-| `.apkg` 打包导出 | ✅ |
-| 四种交互题型（选择 / 填空 / 排序 / 连线） | ✅ |
-| 邮箱验证码登录 | ✅ |
-| 积分体系 + 面包多支付 + 退款回收 | ✅ |
-| 会员订阅（1–12 个月，续费顺延） | ✅ |
-| 管理后台 `/status`（埋点 / 日志 / 图表 / 用户管理） | ✅ |
-| 站点文案外部化 + 后台编辑 `/status/copy` | ✅ |
-| 首次访问引导 + 用户手册 `/guide` | ✅ |
-| 私有 Notion 文稿镜像站 | ✅ |
-| mail-relay 邮件转发网关（独立容器） | ✅ |
+| Card generation (text / Word) | ✅ |
+| Template library (15: 7 original + 4 anki-prettify ports + 4 interactive) | ✅ |
+| Class-A quality check (structure / cloze syntax / minimum-information) | ✅ |
+| MDX dictionary enrichment + dictionary-style layout | ✅ |
+| `.apkg` packaging & export | ✅ |
+| Four interactive card types (multiple choice / fill-in / ordering / matching) | ✅ |
+| Email verification-code login | ✅ |
+| Credit system + MBD (mbd.pub) payment + refund recovery | ✅ |
+| Membership subscription (1–12 months, renewals extend) | ✅ |
+| Admin panel `/status` (analytics / logs / charts / user management) | ✅ |
+| Externalized site copy + in-panel editor `/status/copy` | ✅ |
+| First-visit onboarding + user manual `/guide` | ✅ |
+| Private Notion mirror | ✅ |
+| mail-relay forwarding gateway (separate container) | ✅ |
 
 ---
 
-## 技术栈
+## Tech stack
 
-- **后端**：Python 3.12 + FastAPI（容器镜像 `python:3.12-slim`）
-- **前端**：原生 HTML / JS / CSS，**无构建工具、无框架、无 npm**
-  - 工具页是 `index.html` + `app.js` + `style.css` 三件套
-  - 另有门户页、介绍页、手册页、404、管理后台等独立页面，各自带样式或复用 `style.css`
-- **AI**：多模型容错（千问 deepseek-v3.2 主力 → 七牛 flash → 千问 pro → 免费聚合站兜底），质检用智谱 glm-4.5-air
-- **数据库**：SQLite（`data/app.db`）
-- **部署**：Docker Compose（web + mail-relay 双容器）+ Caddy 反代
+- **Backend**: Python 3.12 + FastAPI (image `python:3.12-slim`)
+- **Frontend**: vanilla HTML / JS / CSS — **no build tool, no framework, no npm**
+  - The tool page is `index.html` + `app.js` + `style.css`
+  - Portal, intro, manual, 404 and admin pages are standalone, each with its own styles or reusing `style.css`
+- **AI**: multi-model failover (Qwen deepseek-v3.2 primary → Qiniu flash → Qwen pro → free aggregator fallback); quality check uses Zhipu glm-4.5-air
+- **Database**: SQLite (`data/app.db`)
+- **Deployment**: Docker Compose (web + mail-relay) + Caddy reverse proxy
 
 ---
 
-## 一键启动
+## Quick start
 
 ```bash
-# 1. 准备环境变量
+# 1. Prepare env vars
 cp .env.example .env
-#   编辑 .env，至少填一个生成模型的 BASE_URL / API_KEY
-#   （全部留空则自动进入「模拟模式」，用内置示例卡片跑通流程，不花 API 费用）
+#    Edit .env — fill at least one generation model's BASE_URL / API_KEY
+#    (leave all blank to enter mock mode: built-in sample cards, no API cost)
 
-# 2. 构建并启动
+# 2. Build & run
 docker compose up --build
 
-# 3. 浏览器打开
-#   http://localhost:8000
+# 3. Open http://localhost:8000
 ```
 
-停止：
+Stop:
 
 ```bash
 docker compose down
@@ -74,108 +75,105 @@ docker compose down
 
 ---
 
-## 目录结构
+## Project structure
 
 ```
 .
-├── app/                     # 服务层
-│   ├── config.py            # 配置中心（多模型「主用 + 备用」列表）
-│   ├── auth.py              # 邮箱登录 + 积分 + 会员有效期状态机
-│   ├── card_generator.py    # AI 卡片生成（含四种交互题型的结构化归一化）
-│   ├── quality_check.py     # A 类质检
-│   ├── dictionary.py        # MDX 词典查询与排版
-│   ├── templates_repo.py    # 模板仓库（模板在代码里，不是文件目录）
-│   ├── prettify_themes.py   # anki-prettify 主题移植
-│   ├── apkg_builder.py      # .apkg 打包
-│   ├── orders.py            # 订单 / 商品定义
-│   ├── payment.py           # 面包多支付对接与查单
-│   ├── credits.py           # 积分规则
-│   ├── admin.py             # 管理后台后端
-│   ├── site_copy.py         # 站点文案外部化（65 个键，默认值编译在代码里）
-│   ├── mirror.py            # 私有文稿镜像站：鉴权 / 节流 / 渲染
-│   ├── mailer.py            # 阿里云 DirectMail 发信
-│   ├── notifier.py          # 钉钉订单通知
-│   └── logbuf.py            # 内存环形日志缓冲
-├── static/                  # 前端与静态资源（挂在根路径 /）
-├── mailrelay/               # 独立 IMAP 邮件转发网关（自己的容器）
-├── docs_mirror/             # 私有文稿镜像站的导出产物（只读挂载进容器）
-├── scripts/                 # 运维、导出与诊断脚本
-├── docs/                    # 项目报告、教程、商品页文案
-├── data/                    # SQLite 与运行时状态（不进 git）
-├── main.py                  # FastAPI 入口（含所有路由）
-├── Dockerfile               # web 镜像（显式 COPY，不依赖 .dockerignore）
-├── docker-compose.yml       # web + mailrelay 双服务
-└── .env.example             # 环境变量模板
+├── app/                     # service layer
+│   ├── config.py            # config hub (multi-model "primary + backup" lists)
+│   ├── auth.py              # email login + credits + membership state machine
+│   ├── card_generator.py    # AI card generation (incl. normalization of 4 interactive types)
+│   ├── quality_check.py     # Class-A quality check
+│   ├── dictionary.py        # MDX dictionary lookup & layout
+│   ├── templates_repo.py    # template repository (templates live in code, not a folder)
+│   ├── prettify_themes.py   # anki-prettify theme port
+│   ├── apkg_builder.py      # .apkg packaging
+│   ├── orders.py            # orders / product definitions
+│   ├── payment.py           # MBD payment integration & order lookup
+│   ├── credits.py           # credit rules
+│   ├── admin.py             # admin-panel backend
+│   ├── site_copy.py         # externalized site copy (65 keys, defaults compiled in code)
+│   ├── mirror.py            # private mirror: auth / throttling / rendering
+│   ├── mailer.py            # Aliyun DirectMail sender
+│   ├── notifier.py          # DingTalk order notifications
+│   └── logbuf.py            # in-memory ring log buffer
+├── static/                  # frontend & static assets (served at /)
+├── mailrelay/               # standalone IMAP mail-forwarding gateway (its own container)
+├── docs_mirror/             # private mirror export artifacts (read-only mount into container)
+├── scripts/                 # ops, export & diagnostic scripts
+├── docs/                    # project reports, tutorials, product-page copy
+├── data/                    # SQLite & runtime state (not in git)
+├── main.py                  # FastAPI entrypoint (all routes)
+├── Dockerfile               # web image (explicit COPY, not relying on .dockerignore)
+├── docker-compose.yml       # web + mailrelay services
+└── .env.example             # env var template
 ```
 
 ---
 
-## 部署
+## Deployment
 
 ```bash
 .venv/bin/python scripts/deploy.py
 ```
 
-脚本做三件事：SFTP 上传（`app/` / `static/` / `docs_mirror/` 按目录自动发现，其余走显式清单）→ 同步服务器缺失的 `.env` 键 → `docker compose up --build -d` 重建容器。最后会进容器跑一遍自检（模板数量、模型 provider、镜像站可见文章数等）。
+The script does three things: SFTP upload (`app/` / `static/` / `docs_mirror/` auto-discovered, the rest via an explicit manifest) → sync missing `.env` keys on the server → `docker compose up --build -d` rebuild. It finishes with an in-container self-check (template count, model providers, mirror article count, etc.).
 
-**认证**：用 `~/.ssh/id_ed25519` 密钥登录。
+**Auth**: key-based login via `~/.ssh/id_ed25519`.
 
-**本机网络前提**：FlClash 的 TUN 模式会把 22 端口静默丢弃（表现为 `SSHException: No existing session`）。脚本内置 `_physical_source_ip()`，把源地址 bind 到物理网卡以绕开 TUN；探测不准时可用 `DEPLOY_SRC_IP=<本机物理网卡 IP>` 覆盖。
+**Local network caveat**: FlClash TUN mode silently drops port 22 (surfaces as `SSHException: No existing session`). The script's `_physical_source_ip()` binds the source address to the physical NIC to bypass TUN; override with `DEPLOY_SRC_IP=<physical NIC IP>` if detection is off.
 
-> ⚠️ **容器是构建式的，不是整体挂载。** Dockerfile 只显式 COPY 了 `main.py` / `app` / `static`。
-> 新增一个顶层运行时目录时，必须二选一：往 Dockerfile 加 COPY，或在 `docker-compose.yml` 加挂载。
-> 只把它加进部署脚本的自动发现清单是**不够的**——部署会全绿，但容器里根本没有这个目录。
+> ⚠️ **The container is build-based, not a full mount.** The Dockerfile explicitly COPYs only `main.py` / `app` / `static`.
+> When adding a new top-level runtime directory, you must either add a COPY in the Dockerfile or a mount in `docker-compose.yml`.
+> Adding it only to the deploy script's auto-discovery list is **not enough** — deployment goes green but the directory is missing inside the container.
 
 ---
 
-## 回归测试
+## Regression tests
 
 ```bash
-.venv/bin/python scripts/test_subscription.py       # 订阅计费（9 场景）
-.venv/bin/python scripts/test_mirror.py             # 文稿镜像站：保密边界 / 节流 / 路径穿越
-.venv/bin/python scripts/test_mirror.py https://lanche.website   # 同一份脚本打线上
-.venv/bin/python scripts/test_mirror_render.py      # 镜像站浏览器渲染（需本机 Chrome）
-node scripts/test_frontend_preview.js               # 前端预览（需 NODE_PATH）
+.venv/bin/python scripts/test_subscription.py       # subscription billing (9 scenarios)
+.venv/bin/python scripts/test_mirror.py             # mirror: secrecy boundary / throttling / path traversal
+.venv/bin/python scripts/test_mirror.py https://lanche.website   # same script against production
+.venv/bin/python scripts/test_mirror_render.py      # mirror browser rendering (needs local Chrome)
+node scripts/test_frontend_preview.js               # frontend preview (needs NODE_PATH)
 ```
 
-其中两处**最容易悄悄算错**，改完务必跑：
+Two spots are **easiest to get silently wrong** — always rerun after touching them:
 
-- **订阅时长判定**（买 3 个月变成 1 个月、续费把剩余期限吞掉、退款把会员清零）。
-  `test_subscription.py` 用模拟的面包多回执走真实 `orders`/`auth` 代码路径。
-- **镜像站的保密边界**：未登录能不能摸到正文、图片资产会不会绕过密码。
+- **Subscription duration** (buying 3 months becomes 1, renewal eats remaining time, refund zeroes membership). `test_subscription.py` drives the real `orders`/`auth` code paths with mock MBD receipts.
+- **Mirror secrecy boundary**: whether unauthenticated requests can reach content, or image assets bypass the password.
 
 ---
 
-## 私有文稿镜像站
+## Private Notion mirror
 
-把 Notion 长文镜像到自有域名，给国内网络不好的人看，口令进入。
+Mirror long-form Notion posts to your own domain for readers with poor access to Notion, behind a passphrase.
 
 ```bash
-# 重新同步文章（token 只走命令行，不要写进 .env）
+# Re-sync posts (token goes via CLI only, never into .env)
 NOTION_TOKEN=ntn_xxx .venv/bin/python scripts/notion_export.py \
     --out docs_mirror --roots <page_id> [<page_id> ...]
-# 然后 .venv/bin/python scripts/deploy.py
+# then .venv/bin/python scripts/deploy.py
 ```
 
-配置在 `.env`：
+Configured in `.env`:
 
-| 变量 | 用途 |
+| Var | Purpose |
 |---|---|
-| `MIRROR_SLUG` | 入口路径，16 位 hex。**它本身就是钥匙**，改掉即所有已发出的链接失效 |
-| `MIRROR_PASS` | 访问口令（服务端 `hmac.compare_digest` 比对 + IP 失败节流） |
+| `MIRROR_SLUG` | Entry path, 16 hex chars. **It is the key itself** — change it and every shared link breaks |
+| `MIRROR_PASS` | Access passphrase (server-side `hmac.compare_digest` + per-IP failure throttling) |
 
-设计要点与踩坑记录在 `docs/项目报告.md` 第 8.13 节。
+Design notes and gotchas are in `docs/项目报告.md` §8.13.
 
 ---
 
-## 安全约定
+## Security conventions
 
-- **API Key / 支付 dev key / 邮件 RAM AccessKey 只通过 `.env` 注入**，绝不硬编码、绝不进 git。
-- `mailrelay/config.json`（含 IMAP 密码）与 `.env` 一样在 `.gitignore` 里，永不提交。
-- 🔴 **`NOTION_TOKEN` 不要写进 `.env`**：`docker-compose` 用 `env_file: .env` 把每个键都注进 web 容器环境，
-  等于把「能读你整个 Notion」的长期凭据塞进一台对外服务器。导出是本地一次性动作，用完即弃。
-- 管理后台账号走独立环境变量（不占 `users` 表），密码用 `hmac.compare_digest` 常数时间比对，登录接口带进程内节流。
-- 镜像站所有响应强制 `noindex`：页面写 `<meta robots>`，响应头再写一遍 `X-Robots-Tag`
-  （只写 meta 的话，图片 / 附件这类非 HTML 响应轮不到它生效）。
-- `/docs`（Swagger）、`/openapi.json`、`/redoc` 已全部关闭，不对外暴露接口清单。
-- 生产密钥不明文出现在日志。
+- **API keys / payment dev key / mail RAM AccessKey are injected only via `.env`** — never hardcoded, never committed.
+- `mailrelay/config.json` (contains the IMAP password) is in `.gitignore` like `.env`, never committed.
+- 🔴 **Never put `NOTION_TOKEN` in `.env`**: `docker-compose` injects every key via `env_file: .env` into the web container, which amounts to parking a "can read your entire Notion" long-lived credential on a public-facing server. Export is a local one-shot action; discard it after use.
+- The admin panel uses separate env vars (not the `users` table), `hmac.compare_digest` constant-time comparison, and in-process rate limiting on login.
+- Every mirror response forces `noindex`: the page writes `<meta robots>` and the response header also sets `X-Robots-Tag` (a meta tag alone won't cover non-HTML responses like images/attachments).
+- `/docs` (Swagger), `/openapi.json`, `/redoc` are all disabled — no public API listing.
+- Production secrets never appear in logs.
