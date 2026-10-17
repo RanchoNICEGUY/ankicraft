@@ -1,0 +1,26 @@
+# LC Learning 兰彻同学学习站 — robots.txt
+# 站点：https://www.lanche.website（裸域 301 跳转到 www）
+#
+# 策略：公开页面全部允许抓取（希望被搜到），只挡两类不该进索引的路径。
+
+User-agent: *
+Allow: /
+
+# 管理后台：绝不能进搜索引擎
+Disallow: /status
+
+# 接口：无内容且可能触发计费/限流
+Disallow: /api/
+
+# 私人文稿镜像站：整个 /docs/ 都不该进任何搜索引擎。
+# 密码保护挡得住人，挡不住蜘蛛；一旦被抓就有删不掉的快照。
+# （光靠页面里的 meta robots 不够——图片/附件这类非 HTML 响应轮不到 meta，
+#   所以服务端还额外发了 X-Robots-Tag 响应头，见 main.py 的 _noindex。）
+Disallow: /docs/
+
+# 支付回跳可能带 ?after_pay=1 等参数，避免被抓成重复内容
+Disallow: /*?after_pay=
+Disallow: /*?pricing=
+
+# 规范域是 www（裸域会 301 到 www，见 main.py），sitemap 与 canonical 同域
+Sitemap: https://www.lanche.website/sitemap.xml

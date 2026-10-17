@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anki 自动化制卡完全使用手册 · Anki 小工坊 | 1秒导入、模板排版与题型指南</title>
+<meta name="description" content="Anki 小工坊官方使用指南与教程：从文本粘贴、Word 文档上传，到选择问答卡、词汇卡、填空卡与互动题型，再到一键导出 .apkg 文件并同步至手机电脑 Anki。详解艾宾浩斯记忆法最佳实践与自动化制卡技巧。">
+<meta name="keywords" content="Anki使用教程, Anki制卡教程, Anki自动化指南, Anki导入教程, Anki插件安装, apkg导入, Anki手机同步, 艾宾浩斯复习法, 记忆卡片排版, Anki模板下载, Ankiweb">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.lanche.website/guide">
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.lanche.website/guide">
+<meta property="og:title" content="Anki 自动化制卡完全使用手册 · Anki 小工坊">
+<meta property="og:description" content="详细图文与视频指南：教你如何把大段笔记和教材一键自动化转为 Anki 记忆卡片。">
+<meta property="og:image" content="https://www.lanche.website/apple-touch-icon.png">
+<!-- HowTo JSON-LD Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "如何用 Anki 小工坊自动化制作 Anki 记忆卡片",
+  "description": "只需三步，将大段文本或文档转化为可以在 Anki 客户端中复习的标准记忆卡片包。",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "输入学习材料",
+      "text": "将需要背诵的笔记、课文或考点粘贴到输入框，或上传 Word/TXT 文档。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "选择卡片类型与排版模板",
+      "text": "根据内容选择问答卡、词汇卡、填空卡或互动题型，并挑选适合的精美排版模板。"
+    },
+    {
+      "@type": "HowToStep",
+      "name": "生成并导出 .apkg 文件",
+      "text": "点击生成按钮，AI 自动完成知识切片与排版，满意后导出 .apkg 文件双击导入 Anki。"
+    }
+  ]
+}
+</script>
+<link rel="icon" href="/favicon.svg">
+<style>
+/* 手册页自带样式，不引 style.css。
+   原因：style.css 是给工具页那一套 dense UI 写的，里面大量 .topbar/.workshop
+   之类的类名为本页用不上，整份引入只会带来不可控的层叠；
+   这里只复用同一套**配色变量名**，视觉保持一致、作用域互不干扰。 */
+:root, [data-theme="light"] {
+  --bg-app:#f8fafc; --bg-surface:#ffffff; --bg-subtle:#f1f5f9;
+  --border-subtle:rgba(15,23,42,.08); --border-strong:rgba(15,23,42,.16);
+  --text-primary:#0f172a; --text-secondary:#475569; --text-muted:#94a3b8;
+  --accent:#2563eb; --accent-soft:#eff6ff; --accent-border:#bfdbfe;
+  --amber-soft:#fef3c7; --amber-text:#92400e; --amber-border:#fcd34d;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.06);
+}
+[data-theme="dark"] {
+  --bg-app:#0b1220; --bg-surface:#111827; --bg-subtle:#1f2937;
+  --border-subtle:rgba(255,255,255,.10); --border-strong:rgba(255,255,255,.18);
+  --text-primary:#e8edf5; --text-secondary:#a5b0c0; --text-muted:#7c8798;
+  --accent:#60a5fa; --accent-soft:#15233b; --accent-border:#2c4a76;
+  --amber-soft:#3b2f11; --amber-text:#fcd34d; --amber-border:#6b5213;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg-app); color:var(--text-primary);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.top{
+  position:sticky; top:0; z-index:10; background:var(--bg-surface);
+  border-bottom:1px solid var(--border-subtle);
+}
+.top .wrap{max-width:900px; margin:0 auto; padding:0 20px; height:56px;
+  display:flex; align-items:center; gap:14px}
+.top .t{font-weight:700; letter-spacing:.02em}
+.top .grow{flex:1}
+.btn{
+  border:1px solid var(--border-strong); background:var(--bg-surface);
+  color:var(--text-secondary); border-radius:999px; padding:6px 14px;
+  font-size:13.5px; cursor:pointer; font-family:inherit;
+}
+.btn:hover{color:var(--text-primary); border-color:var(--accent)}
+.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+.wrap{max-width:900px; margin:0 auto; padding:0 20px}
+h1{font-size:28px; margin:36px 0 8px; line-height:1.4}
+.lead{color:var(--text-secondary); margin:0 0 26px; font-size:15.5px}
+.toc{
+  background:var(--bg-surface); border:1px solid var(--border-subtle);
+  border-radius:14px; padding:18px 22px; box-shadow:var(--shadow); margin-bottom:34px;
+}
+.toc h2{font-size:14px; margin:0 0 10px; color:var(--text-muted);
+  letter-spacing:.1em; font-weight:600}
+.toc ol{margin:0; padding-left:20px; columns:2; column-gap:32px}
+.toc li{margin:4px 0; font-size:14.5px; break-inside:avoid}
+h2.sec{
+  font-size:20px; margin:44px 0 14px; padding-top:8px;
+  border-top:1px solid var(--border-subtle);
+}
+h2.sec:first-of-type{border-top:0}
+h3{font-size:16px; margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol.body{margin:0 0 16px; padding-left:22px}
+li{margin:6px 0}
+.card{
+  background:var(--bg-surface); border:1px solid var(--border-subtle);
+  border-radius:14px; padding:20px 22px; box-shadow:var(--shadow); margin:0 0 18px;
+}
+.steps{counter-reset:s; list-style:none; padding:0; margin:0}
+.steps li{
+  counter-increment:s; position:relative; padding:14px 0 14px 46px;
+  border-bottom:1px dashed var(--border-subtle);
+}
+.steps li:last-child{border-bottom:0}
+.steps li::before{
+  content:counter(s); position:absolute; left:0; top:14px;
+  width:28px; height:28px; border-radius:50%; background:var(--accent-soft);
+  color:var(--accent); border:1px solid var(--accent-border);
+  display:grid; place-items:center; font-size:14px; font-weight:700;
+}
+.steps b{display:block; margin-bottom:2px}
+.note{
+  background:var(--amber-soft); color:var(--amber-text);
+  border:1px solid var(--amber-border); border-radius:10px;
+  padding:12px 16px; font-size:14.5px; margin:0 0 18px;
+}
+.kbd{
+  display:inline-block; padding:1px 7px; border:1px solid var(--border-strong);
+  border-bottom-width:2px; border-radius:6px; background:var(--bg-subtle);
+  font-size:13.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+table{width:100%; border-collapse:collapse; font-size:14.5px; margin:0 0 16px}
+th,td{border:1px solid var(--border-subtle); padding:9px 12px; text-align:left}
+th{background:var(--bg-subtle); font-weight:600}
+details{border:1px solid var(--border-subtle); border-radius:10px;
+  padding:12px 16px; margin:0 0 10px; background:var(--bg-surface)}
+summary{cursor:pointer; font-weight:600; font-size:15px}
+details p{margin:10px 0 0; font-size:14.5px; color:var(--text-secondary)}
+.foot{margin:50px 0 60px; color:var(--text-muted); font-size:14px}
+@media(max-width:640px){
+  h1{font-size:23px}
+  .toc ol{columns:1}
+  body{font-size:15.5px}
+}
+</style>
+<link rel="stylesheet" href="/sparkle.css">
+</head>
+<body class="sparkle-bg">
+  <div class="sparkle-cursor-dot" aria-hidden="true"></div>
+
+<div class="top sparkle-glass"><div class="wrap">
+  <span class="t">用户手册</span><span class="grow"></span>
+  <button class="btn" id="btn-theme" type="button">☾ 夜间</button>
+  <a class="btn primary" href="/app">打开工具</a>
+</div></div>
+
+<div class="wrap">
+  <h1>怎么把材料变成能背的卡片</h1>
+  <p class="lead">
+    这页讲清楚从「丢一段材料进来」到「卡片出现在 Anki 里」的每一步。
+    第一次用，看下面「三分钟上手」就够了；遇到问题再来翻后半部分。
+  </p>
+
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#s1">三分钟上手</a></li>
+      <li><a href="#s2">放材料进去</a></li>
+      <li><a href="#s3">选卡片类型</a></li>
+      <li><a href="#s4">挑模板外观</a></li>
+      <li><a href="#s5">要多少张、多详细</a></li>
+      <li><a href="#s6">生成与等待</a></li>
+      <li><a href="#s7">检查与修改</a></li>
+      <li><a href="#s8">命名与导出</a></li>
+      <li><a href="#s9">导入 Anki</a></li>
+      <li><a href="#s10">积分与充值</a></li>
+      <li><a href="#s11">常见问题</a></li>
+    </ol>
+  </div>
+
+  <h2 class="sec" id="s1">三分钟上手</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>把材料放进去</b>直接粘贴一段文字，或者上传一个 Word / TXT 文件。</li>
+      <li><b>选卡片类型</b>问答卡、词汇卡、填空卡，或者能在手机上手点的互动卡。</li>
+      <li><b>点「生成」</b>等进度条走完，右侧会先给你看卡片长什么样。</li>
+      <li><b>填卡组名 → 导出</b>下载一个文件，双击就进 Anki。</li>
+    </ol>
+  </div>
+
+  <div class="card" style="padding: 16px; margin-top: 14px; background: #000; border-radius: 12px; overflow: hidden;">
+    <div style="color: #fff; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+      <span>▶ 44 秒完整操作演示视频</span>
+    </div>
+    <video controls preload="metadata" poster="/intro-video-poster.jpg" playsinline style="width: 100%; display: block; border-radius: 8px; max-height: 480px;">
+      <source src="/intro-video.mp4" type="video/mp4">
+      您的浏览器不支持视频播放。
+    </video>
+  </div>
+
+  <p style="margin-top:14px">
+    <button class="btn" id="btn-replay" type="button">在工具页重新看一遍引导</button>
+  </p>
+
+  <h2 class="sec" id="s2">放材料进去</h2>
+  <p>工具页左上角有两个标签：<b>文本</b> 和 <b>文件</b>。</p>
+  <ul class="body">
+    <li><b>文本</b>：把任何东西直接粘进去——课堂笔记、课本段落、自己写的总结都行。</li>
+    <li><b>文件</b>：上传 <span class="kbd">.docx</span>（Word）或 <span class="kbd">.txt</span>。拖进虚线框也可以。</li>
+  </ul>
+  <div class="note">
+    一次别贴太长。几千字以上的长材料，拆成几次贴，出来的卡片更整齐——
+    一次塞太多，AI 会把几件事挤进同一张卡，反而不好背。
+  </div>
+
+  <h2 class="sec" id="s3">选卡片类型</h2>
+  <table>
+    <tr><th>类型</th><th>适合什么</th></tr>
+    <tr><td>问答卡</td><td>概念、原理、简答题。正面提问，背面回答。</td></tr>
+    <tr><td>词汇卡</td><td>外语单词。自带音标、词性、例句。</td></tr>
+    <tr><td>填空卡</td><td>需要记住原话的材料，比如定义、法条、公式。</td></tr>
+    <tr><td>互动卡</td><td>选择题、填空、排序、连线。四种，可以直接在 Anki 里点、拖、填。</td></tr>
+  </table>
+  <p>选完类型，下面会自动只留下适合这个类型的模板，不用自己判断。</p>
+
+  <h2 class="sec" id="s4">挑模板外观</h2>
+  <p>
+    模板决定卡片长什么样，不影响内容。目前有 15 套，从极简到暗色都有，
+    导入 Anki 后就是排好版的样子，不用自己写任何样式。手机、电脑、深色模式都对。
+  </p>
+
+  <h2 class="sec" id="s5">要多少张、多详细</h2>
+  <p>两个滑块：</p>
+  <ul class="body">
+    <li><b>卡片数量</b>：少一些（约 60%）/ 让 AI 决定 / 多一些（约 140%）。</li>
+    <li><b>详细程度</b>：简洁 —— 只有答案本身；详细 —— 补上同义词和例句。</li>
+  </ul>
+  <div class="note">
+    选「详细」也不会让一张卡塞进两件事。Anki 的原则是<b>一张卡只放一个知识点</b>，
+    详细档只是给这个点补充说明，不是叠加新的点。
+  </div>
+
+  <h2 class="sec" id="s6">生成与等待</h2>
+  <p>
+    点「生成」后会出现进度条。材料越长、张数越多，等得越久，一般几十秒到两三分钟。
+    这段时间别关页面。生成完会先做一遍检查，有问题的卡片会被标出来。
+  </p>
+
+  <h2 class="sec" id="s7">检查与修改</h2>
+  <ul class="body">
+    <li><b>逐张看</b>：右侧可以翻卡片，也能一键全部翻面。</li>
+    <li><b>不满意就重生成</b>：单张卡片可以单独重做一次。每个账号免费 5 次，之后每次 1 积分。</li>
+    <li><b>直接改</b>：卡片上的文字可以就地编辑。</li>
+  </ul>
+
+  <h2 class="sec" id="s8">命名与导出</h2>
+  <p>
+    在「卡组名」里填个名字，比如「病理-第三章」。这个名字就是它进 Anki 之后的牌组名，
+    建议带上章节，方便以后和别的牌组区分。
+  </p>
+  <p>然后点<b>导出</b>，会下载一个 <span class="kbd">.apkg</span> 文件，一次打包全部卡片和模板。</p>
+
+  <h2 class="sec" id="s9">导入 Anki</h2>
+  <div style="background:var(--bg-subtle, #f8fafc); border:1px solid var(--border-subtle, #e2e8f0); border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:14px; line-height:1.6;">
+    <strong>还没有安装 Anki 客户端？</strong><br>
+    Anki 是一款完全免费、开源的科学记忆卡片软件，基于艾宾浩斯间隔重复算法帮助高效背诵记忆。<br>
+    👉 <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #185fa5); font-weight:600; text-decoration:underline;">点击前往 Anki 官网免费下载电脑客户端 (Windows / Mac / Linux)</a><br>
+    <span style="color:var(--text-muted, #64748b); font-size:13px;">手机端：Android 请在应用市场或官网下载开源免费的 <b>AnkiDroid</b>；iOS 可以在 App Store 搜索 <b>AnkiMobile</b>。</span>
+  </div>
+  <h3>电脑上</h3>
+  <p>双击下载好的 <span class="kbd">.apkg</span>，Anki 会自动打开并导入。没有反应就先打开 Anki，再把文件拖进窗口。</p>
+  <h3>手机上</h3>
+  <p>
+    先把文件传到手机（微信 / 邮件 / 网盘都行），用 AnkiDroid 或 AnkiMobile 打开它；
+    更省事的做法是电脑上导入后，用 Anki 自带的同步功能同步到手机。
+  </p>
+  <p>互动类卡片（选择、排序、连线、填空）在手机端一样能点、能拖，不需要连网。</p>
+
+  <h2 class="sec" id="s10">积分与充值</h2>
+  <table>
+    <tr><th>项目</th><th>价格与额度</th><th>说明</th></tr>
+    <tr><td>新用户</td><td>赠送 100 积分</td><td>注册即得，免去门槛，支持完整制作约 100 张卡片</td></tr>
+    <tr><td>怎么算</td><td>1 积分 ≈ 1 张卡</td><td>按真实生成量扣减，简单透明，无隐藏费用</td></tr>
+    <tr><td>体验包</td><td>¥9.9 = 1,000 积分</td><td>一次性购买，随用随扣，适合短期突击或小批量制卡</td></tr>
+    <tr><td>畅学 VIP 订阅</td><td>¥25 / 月 = 10,000 积分/月</td><td>按月额度发放，多买多得（买 3 个月立即到账 30,000 积分），且原账户积分全额叠加不过期</td></tr>
+    <tr><td>重修保障</td><td>每批卡片免费 5 次</td><td>对生成不满意的卡片可免费重新生成</td></tr>
+  </table>
+  <p>
+    <b>VIP 会员专属特权与后续功能：</b><br>
+    · <b>⚡ 专属优先处理通道</b>：大模型生成与质检优先排队调度，高并发时段极速出卡；<br>
+    · <b>🎨 全套交互题型</b>：解锁选择题、排序题、配对题、打字填空等能在 Anki 里交互的模板；<br>
+    · <b>🛠️ 用户 Anki 卡包导入再加工（VIP 专享）</b>：支持上传自己已有的 <code>.apkg</code> 卡组文件，一键翻新旧卡排版、智能纠错并补全权威词典；<br>
+    · <b>🧠 难啃助记模式（VIP 专享）</b>：针对特别难背、反复遗忘的硬核知识点，专属生成 AI 联想记忆法、口诀与记忆拆解；<br>
+    · <b>积分永不过期</b>：账户里未消耗完的积分永久保留，会员到期后积分依然可以正常使用。
+  </p>
+
+  <h2 class="sec" id="s11">常见问题与技巧</h2>
+
+  <details>
+    <summary>为什么要用 Anki 自动化制卡，而不是纯手工制作或本地插件？</summary>
+    <p>手工制卡极其耗费精力，制作 100 张卡片往往需要 3~5 小时，很多学习者在制卡阶段就耗尽了热情；而本地 Python 插件往往配置繁琐，对 Anki 客户端版本要求苛刻，容易报错甚至导致卡包损坏。Anki 小工坊采用纯在线 Web 方案，AI 自动提炼核心概念并排版，40 秒即可批量导出符合艾宾浩斯记忆曲线的标准卡包，免安装、零门槛。</p>
+  </details>
+
+  <details>
+    <summary>大段笔记、教材段落或课件，怎样切片出来的 Anki 卡片效果最好？</summary>
+    <p>建议单次输入 500~3000 字的核心段落。Anki 的核心原则是「最小信息原则」，一张卡片只测验一个知识点。利用左侧的「拆解数量（少 / 适中 / 多）」与「内容多少（精简 / 详细）」调节滑块，AI 会智能将大段概念拆解为原子化的问答或填空，记忆效率提升显著。</p>
+  </details>
+
+  <details>
+    <summary>订阅会员的积分是怎么算的？买多月会覆盖现有积分吗？</summary>
+    <p>完全不会覆盖。积分是按月累加发放的，订阅单价为 ¥25/月（每月 10,000 积分）。你选择购买几个人月，系统就按月数成倍发给你（比如买 3 个月立即到账 30,000 积分）。原账户剩余积分全部叠加保留，且永久不过期。会员有效期会自动往后续，绝不浪费你剩下的时间。</p>
+  </details>
+
+  <details>
+    <summary>生成的卡片里答案和题目对不上怎么办？</summary>
+    <p>先用单张重生成试一次。如果同一批里很多张都有问题，多半是原材料太长或者本身结构混乱，拆成小块重新贴会更有效。</p>
+  </details>
+  <details>
+    <summary>导入 Anki 时提示格式错误？</summary>
+    <p>确认是用这个页面导出的 <span class="kbd">.apkg</span>，没有用解压软件打开过、也没有改过后缀名。仍不行的话把报错截图发到 support@lanche.website。</p>
+  </details>
+  <details>
+    <summary>模板能自己在 Anki 里改吗？</summary>
+    <p>能，导入后就是普通 Anki 卡片。所有模板都是 MIT / CC-BY / CC0 授权或原创，可以随便改，不用署名。</p>
+  </details>
+  <details>
+    <summary>我上传的材料会被保存吗？</summary>
+    <p>只用来生成卡片，不会公开，也不会拿去训练任何东西。不放心的话不要传含个人信息的文件。</p>
+  </details>
+  <details>
+    <summary>付了钱积分没到账？</summary>
+    <p>先点「充值记录」里的补查按钮。还是没有的话，把面包多支付成功页上那个 32 位订单号填进手动补查，或者发邮件给我们。</p>
+  </details>
+  <details>
+    <summary>手机上互动卡片点不动？</summary>
+    <p>确认用的是较新的 AnkiDroid / AnkiMobile。老版本内置的浏览器内核太旧，升级客户端即可。</p>
+  </details>
+
+  <p class="foot">
+    还有问题，发邮件到
+    <a href="mailto:support@lanche.website">support@lanche.website</a>，一般 1 个工作日内回复。<br>
+    Anki 为 AnkiDroid 开源项目的商标，本站与其官方无隶属关系。
+  </p>
+</div>
+
+<script>
+(function(){
+  // 键名和工具页 app.js 保持一致（ankicraft_theme）：
+  // 手册和工具页是同一个站的两页，各存一份会导致「这边切了夜间，那边还是白的」。
+  try{
+    var t = localStorage.getItem("ankicraft_theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  }catch(e){}
+
+  var b = document.getElementById("btn-theme");
+  function sync(){
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    b.textContent = cur === "dark" ? "☀ 日间" : "☾ 夜间";
+  }
+  sync();
+  b.addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme") || "light";
+    var nxt = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nxt);
+    try{ localStorage.setItem("ankicraft_theme", nxt); }catch(e){}
+    sync();
+  });
+
+  // 「重新看一遍引导」：先清掉「不再显示」标记再跳，否则工具页读到标记就不会弹。
+  // 键名与 app.js 里的 ONB_KEY 一致，改一处必须改两处。
+  document.getElementById("btn-replay").addEventListener("click", function(){
+    try{ localStorage.removeItem("ankicraft_onb_v1"); }catch(e){}
+    location.href = "/app?guide=1";
+  });
+})();
+</script>
+<!-- 学习资源导航：指向内容簇（内链入口，也是「查完这篇还能看什么」的延续）。 -->
+<nav aria-label="学习资源" style="max-width:880px;margin:40px auto 0;padding:22px 24px 34px;border-top:1px solid #E5E7EB;font-size:13.5px;color:#4B5563;line-height:2">
+  <strong style="color:#1D1D20">Anki 学习资源</strong>　
+  <a href="/learn" style="color:#4B5563;margin-right:10px">Anki 教程</a>
+  <a href="/compare" style="color:#4B5563;margin-right:10px">工具对比</a>
+  <a href="/use" style="color:#4B5563;margin-right:10px">使用场景</a>
+  <a href="/collections" style="color:#4B5563;margin-right:10px">卡包专题</a>
+  <a href="/faq" style="color:#4B5563;margin-right:10px">常见问题</a>
+  <a href="/templates" style="color:#4B5563">模板展厅</a>
+</nav>
+<script src="/sparkle.js"></script>
+</body>
+</html>

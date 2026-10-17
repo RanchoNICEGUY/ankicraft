@@ -1,0 +1,55 @@
+services:
+  web:
+    build: .
+    container_name: anki-card-platform
+    ports:
+      # 🔴 只绑回环，不绑 0.0.0.0——否则可绕过 Caddy 直连后端（交接待办 #0）。
+      # Caddy 反代目标是 127.0.0.1:8000，改这里不影响线上转发。
+      - "127.0.0.1:8000:8000"
+    env_file:
+      # 直接把宿主机的 .env 全量注入容器（含各模型 API key / base_url）
+      - .env
+    volumes:
+      # SQLite 数据持久化：容器重启不丢数据
+      - ./data:/app/data
+      # 私人文稿镜像站的内容目录。
+      #
+      # 🔴 为什么是挂载而不是 COPY 进镜像：
+      #   1. 更新一篇文章不该需要重建容器——重新导出 + 上传即可，
+      #      服务端按 mtime 自动重载索引（见 app/mirror.py 的 load_index）。
+      #   2. 私人文稿不该被烤进镜像层。镜像层是可拉取、可 history 查看的，
+      #      一旦在里面，删一次要比放进 volume 难得多。
+      #
+      # :ro 只读——容器对这个目录只有读权限，
+      # 即便应用层出漏洞也写不进任何东西。
+      - ./docs_mirror:/app/docs_mirror:ro
+      # 山长公益博客数据（blog/index.json + posts.json）。
+      # 与 docs_mirror 同理：更新文章只重新上传数据即可，无需重建容器。
+      - ./blog_data:/app/blog_data:ro
+      # 山长公益博客配图（WebP，2000+ 文件，内容哈希命名）。
+      # :ro 只读——容器对它只有读权限，即便应用层出漏洞也写不进任何东西。
+      - ./blog_media:/app/blog_media:ro
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------
+  # mail-relay：独立 IMAP 邮件转发网关
+  #
+  # 与 web 服务**故意不共享**任何通道配置：
+  #   - web  → 钉钉「购买通知」webhook，推送平台自身的订单事件
+  #   - mailrelay → 钉钉「邮箱提示」webhook，转发 support@ 收到的真实邮件
+  #
+  # 拆成独立容器的原因：
+  #   1. 需要长驻 IMAP IDLE 连接（20 分钟超时重连），塞进 FastAPI 会阻塞事件循环
+  #   2. 故障隔离——IMAP 断线/邮箱密码变更不应影响平台对外服务
+  #   3. 重建 web 容器时邮件水位不丢
+  # ---------------------------------------------------------------
+  mailrelay:
+    build:
+      context: .
+      dockerfile: mailrelay/Dockerfile
+    container_name: mail-relay
+    volumes:
+      # 复用 data 卷，用于持久化 UID 水位与运行日志
+      - ./data:/app/data
+    restart: unless-stopped
+

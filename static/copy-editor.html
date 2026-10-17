@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>站点文案编辑 · LC Learning</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: dark)">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #e3e5e9;
+      --text: #1d1d20;
+      --muted: #6b7280;
+      --accent: #E2231A;
+      --accent-soft: #fef2f2;
+      --ok: #059669;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .top .sp { flex: 1; }
+    .top a { color: var(--muted); text-decoration: none; font-size: 13px; }
+    .top a:hover { color: var(--accent); }
+
+    .wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+    /* ---- 登录 ---- */
+    .login-box {
+      max-width: 340px; margin: 80px auto; padding: 28px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .login-box h2 { margin: 0 0 4px; font-size: 17px; }
+    .login-box p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .login-box input {
+      width: 100%; padding: 10px 12px; margin-bottom: 10px;
+      border: 1px solid var(--border); border-radius: 9px; font-size: 14px;
+    }
+    .login-box button {
+      width: 100%; padding: 10px; border: 0; border-radius: 9px;
+      background: var(--accent); color: #fff; font-size: 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    .err { color: var(--accent); font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    /* ---- 工具条 ---- */
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 18px;
+    }
+    .bar input[type=search] {
+      flex: 1 1 220px; min-width: 180px;
+      padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 14px; background: var(--surface);
+    }
+    .btn {
+      padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); cursor: pointer; font-size: 13px;
+      font-weight: 500; color: var(--text);
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.danger { color: var(--warn); }
+    .chk { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+    .status { font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 14px; }
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--accent); }
+
+    /* ---- 分组 ---- */
+    .group { margin-bottom: 26px; }
+    .group > h2 {
+      margin: 0 0 4px; font-size: 14px; font-weight: 700;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .group > .hint { margin: 8px 0 12px; font-size: 12px; color: var(--muted); }
+
+    .item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .item.changed { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .item-head {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .item-head .label { font-size: 13px; font-weight: 600; }
+    .item-head .key { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .item-head .sp { flex: 1; }
+    .badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 20px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    }
+    .item textarea {
+      width: 100%; min-height: 62px; resize: vertical;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+      font: 14px/1.6 inherit; background: #fcfcfd;
+    }
+    .item textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .item .def {
+      margin-top: 6px; font-size: 12px; color: var(--muted);
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .item .def button {
+      flex-shrink: 0; border: 0; background: none; color: var(--muted);
+      text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0;
+    }
+    .item .def button:hover { color: var(--accent); }
+    .empty { padding: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="top">
+  <h1>站点文案编辑</h1>
+  <span class="sp"></span>
+  <a href="/status">← 返回管理后台</a>
+  <a href="/" target="_blank" rel="noopener">看线上效果 ↗</a>
+  <a href="#" id="logout">退出</a>
+</div>
+
+<div class="wrap">
+  <!-- 登录态 -->
+  <div id="login-view" style="display:none">
+    <div class="login-box">
+      <h2>管理登录</h2>
+      <p>用 /status 的同一套账号密码</p>
+      <input id="u" type="text" placeholder="账号" autocomplete="username">
+      <input id="p" type="password" placeholder="密码" autocomplete="current-password">
+      <button id="login-btn">登录</button>
+      <div class="err" id="login-err"></div>
+    </div>
+  </div>
+
+  <!-- 编辑态 -->
+  <div id="edit-view" style="display:none">
+    <div class="bar">
+      <input type="search" id="q" placeholder="搜索文案或键名…">
+      <label class="chk"><input type="checkbox" id="only-changed"> 只看改动</label>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn" id="reload">重新载入</button>
+      <button class="btn danger" id="reset-all">全部恢复默认</button>
+      <button class="btn primary" id="save" disabled>保存</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+/* eslint-disable */
+const TOKEN_KEY = "ankicraft_admin_token";
+const $ = (s) => document.querySelector(s);
+
+/* 每个 key 的中文说明 —— 没有这个，站主看到 "app.feat1_title" 根本不知道是哪儿的文字 */
+const LABELS = {
+  "app.brand_sub": "顶栏副标题",
+  "app.panel_title": "右侧面板 · 大标题",
+  "app.panel_desc": "右侧面板 · 说明文字",
+  "app.feat1_title": "右侧面板 · 卖点 1 标题",
+  "app.feat1_desc": "右侧面板 · 卖点 1 说明",
+  "app.feat2_title": "右侧面板 · 卖点 2 标题",
+  "app.feat2_desc": "右侧面板 · 卖点 2 说明",
+  "app.feat3_title": "右侧面板 · 卖点 3 标题",
+  "app.feat3_desc": "右侧面板 · 卖点 3 说明",
+  "app.generate_btn": "生成按钮文字",
+  "app.progress_text": "生成中 · 主提示",
+  "app.progress_sub": "生成中 · 副提示",
+  "app.empty_title": "空状态 · 标题",
+  "app.ix_note": "互动题型 · 说明行",
+  "app.golden_title": "卡片数量 · 提醒标题",
+  "app.golden_text": "卡片数量 · 提醒正文",
+
+  "intro.badge": "顶部小标签",
+  "intro.h1": "主标题",
+  "intro.sub": "主标题下的说明",
+  "intro.feat1_title": "卖点 1 标题",
+  "intro.feat1_desc": "卖点 1 说明",
+  "intro.feat2_title": "卖点 2 标题",
+  "intro.feat2_desc": "卖点 2 说明",
+  "intro.feat3_title": "卖点 3 标题",
+  "intro.feat3_desc": "卖点 3 说明",
+  "intro.steps_title": "三步区块标题",
+  "intro.step1": "第 1 步",
+  "intro.step2": "第 2 步",
+  "intro.step3": "第 3 步",
+  "intro.cta": "按钮文字",
+  "intro.cta_note": "按钮下说明",
+
+  "portal.title": "头衔",
+  "portal.bio": "一句话自我介绍",
+  "portal.about_lead": "关于我 · 引导句",
+  "portal.about_p1": "关于我 · 第 1 段",
+  "portal.about_p2": "关于我 · 第 2 段",
+  "portal.about_p3": "关于我 · 第 3 段",
+  "portal.principles_title": "原则区块 · 标题",
+  "portal.principles_lead": "原则区块 · 引导句",
+  "portal.prin1_src": "原则 1 · 小标签",
+  "portal.prin1_title": "原则 1 · 标题",
+  "portal.prin1_desc": "原则 1 · 说明",
+  "portal.prin2_src": "原则 2 · 小标签",
+  "portal.prin2_title": "原则 2 · 标题",
+  "portal.prin2_desc": "原则 2 · 说明",
+  "portal.prin3_src": "原则 3 · 小标签",
+  "portal.prin3_title": "原则 3 · 标题",
+  "portal.prin3_desc": "原则 3 · 说明",
+  "portal.prin4_src": "原则 4 · 小标签",
+  "portal.prin4_title": "原则 4 · 标题",
+  "portal.prin4_desc": "原则 4 · 说明",
+
+  "ck.title": "顾虑区标题",
+  "ck.lead": "顾虑区引导句",
+  "ck1.q": "顾虑 1 · 问题",
+  "ck1.a": "顾虑 1 · 回答",
+  "ck2.q": "顾虑 2 · 问题",
+  "ck2.a": "顾虑 2 · 回答",
+  "ck3.q": "顾虑 3 · 问题",
+  "ck3.a": "顾虑 3 · 回答",
+  "ck4.q": "顾虑 4 · 问题",
+  "ck4.a": "顾虑 4 · 回答",
+};
+
+const GROUPS = [
+  { prefix: "app.",    name: "工具页 /app",        hint: "打开工具页右边那一栏、生成按钮、生成中的提示。" },
+  { prefix: "intro.",  name: "产品介绍 /intro",    hint: "陌生人最先看到的页面：标题、三个卖点、三步流程。" },
+  { prefix: "portal.", name: "门户页 /",           hint: "个人主页：自我介绍与「我做事的几个前提」。" },
+  { prefix: "ck",      name: "常见顾虑 /intro",    hint: "用户最担心的问题。答案只写本站能负责、可核验的事实——禁止编造评价。" },
+];
+
+let ITEMS = [];
+let CHANGED = new Map();   // key -> 当前编辑框里的值
+
+function token() { return localStorage.getItem(TOKEN_KEY) || ""; }
+function hdrs(extra) {
+  return Object.assign({ "X-Admin-Token": token() }, extra || {});
+}
+
+function setStatus(msg, cls) {
+  const el = $("#status");
+  el.textContent = msg || "";
+  el.className = "status" + (cls ? " " + cls : "");
+}
+
+function showLogin() {
+  $("#edit-view").style.display = "none";
+  $("#login-view").style.display = "block";
+}
+function showEdit() {
+  $("#login-view").style.display = "none";
+  $("#edit-view").style.display = "block";
+}
+
+/* ---------- 载入 ---------- */
+async function load() {
+  if (!token()) return showLogin();
+  let r;
+  try {
+    r = await fetch("/api/admin/copy", { headers: hdrs() });
+  } catch (e) {
+    setStatus("网络异常：" + e.message, "bad");
+    return showLogin();
+  }
+  if (r.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    return showLogin();
+  }
+  if (!r.ok) {
+    setStatus("载入失败 HTTP " + r.status, "bad");
+    return showLogin();
+  }
+  const d = await r.json();
+  ITEMS = d.items || [];
+  CHANGED.clear();
+  render();
+  showEdit();
+  setStatus(`共 ${ITEMS.length} 条文案，其中 ${d.overridden || 0} 条已改过。改完记得点「保存」。`);
+}
+
+/* ---------- 渲染 ---------- */
+function visibleItems() {
+  const q = ($("#q").value || "").trim().toLowerCase();
+  const only = $("#only-changed").checked;
+  return ITEMS.filter((it) => {
+    if (only && !CHANGED.has(it.key)) return false;
+    if (!q) return true;
+    return (it.current || "").toLowerCase().includes(q)
+        || it.key.toLowerCase().includes(q)
+        || (LABELS[it.key] || "").toLowerCase().includes(q);
+  });
+}
+
+function render() {
+  const list = $("#list");
+  const vis = visibleItems();
+  if (!vis.length) {
+    list.innerHTML = '<div class="empty">没有匹配的文案</div>';
+    return;
+  }
+  let html = "";
+  for (const g of GROUPS) {
+    const inGroup = vis.filter((i) => i.key.startsWith(g.prefix));
+    if (!inGroup.length) continue;
+    html += '<div class="group"><h2>' + g.name + '</h2><div class="hint">' + g.hint + '</div>';
+    for (const it of inGroup) {
+      const val = CHANGED.has(it.key) ? CHANGED.get(it.key) : it.current;
+      const dirty = CHANGED.has(it.key) && CHANGED.get(it.key) !== it.current;
+      html += '<div class="item' + (dirty ? " changed" : "") + '" data-key="' + it.key + '">'
+        + '<div class="item-head">'
+        +   '<span class="label">' + esc(LABELS[it.key] || it.key) + '</span>'
+        +   '<span class="key">' + esc(it.key) + '</span>'
+        +   '<span class="sp"></span>'
+        +   (it.modified && !CHANGED.has(it.key) ? '<span class="badge">已改过</span>' : "")
+        +   (dirty ? '<span class="badge">未保存</span>' : "")
+        + '</div>'
+        + '<textarea data-k="' + esc(it.key) + '" rows="2">' + esc(val) + '</textarea>'
+        + '<div class="def"><span>默认：' + esc(it.default) + '</span>'
+        +   '<button type="button" data-reset="' + esc(it.key) + '">用默认值</button></div>'
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  list.innerHTML = html;
+  updateSaveBtn();
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateSaveBtn() {
+  const n = CHANGED.size;
+  const b = $("#save");
+  b.disabled = n === 0;
+  b.textContent = n ? `保存 ${n} 处改动` : "保存";
+}
+
+/* ---------- 事件 ---------- */
+$("#list").addEventListener("input", (e) => {
+  const ta = e.target;
+  if (ta.tagName !== "TEXTAREA") return;
+  const k = ta.dataset.k;
+  CHANGED.set(k, ta.value);
+  const box = ta.closest(".item");
+  box.classList.add("changed");
+  updateSaveBtn();
+});
+
+$("#list").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-reset]");
+  if (!btn) return;
+  const k = btn.dataset.reset;
+  const it = ITEMS.find((x) => x.key === k);
+  if (!it) return;
+  CHANGED.set(k, it.default);
+  render();
+});
+
+$("#q").addEventListener("input", render);
+$("#only-changed").addEventListener("change", render);
+$("#reload").addEventListener("click", () => { load(); });
+
+$("#save").addEventListener("click", async () => {
+  if (!CHANGED.size) return;
+  const updates = {};
+  CHANGED.forEach((v, k) => { updates[k] = v; });
+  setStatus("保存中…");
+  try {
+    const r = await fetch("/api/admin/copy", {
+      method: "POST",
+      headers: hdrs({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ updates }),
+    });
+    if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); return showLogin(); }
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      setStatus("保存失败：" + (d.detail || d.message || ("HTTP " + r.status)), "bad");
+      return;
+    }
+    setStatus(`已保存 ${d.saved} 条，前台刷新即可看到。`, "ok");
+    await load();
+  } catch (e) {
+    setStatus("保存异常：" + e.message, "bad");
+  }
+});
+
+$("#reset-all").addEventListener("click", async () => {
+  if (!confirm("把所有文案恢复成默认？你改过的内容都会丢失。")) return;
+  try {
+    const r = await fetch("/api/admin/copy/reset", { method: "POST", headers: hdrs() });
+    if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); return showLogin(); }
+    setStatus("已全部恢复默认。", "ok");
+    await load();
+  } catch (e) {
+    setStatus("恢复失败：" + e.message, "bad");
+  }
+});
+
+$("#login-btn").addEventListener("click", doLogin);
+$("#p").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+async function doLogin() {
+  $("#login-err").textContent = "";
+  try {
+    const r = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: $("#u").value, password: $("#p").value }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      $("#login-err").textContent = d.detail || d.message || "登录失败";
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, d.token);
+    load();
+  } catch (e) {
+    $("#login-err").textContent = "网络异常：" + e.message;
+  }
+}
+
+$("#logout").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const t = token();
+  if (t) fetch("/api/admin/logout", { method: "POST", headers: hdrs() }).catch(() => {});
+  localStorage.removeItem(TOKEN_KEY);
+  showLogin();
+});
+
+/* ---------- 启动 ---------- */
+load();
+</script>
+</body>
+</html>

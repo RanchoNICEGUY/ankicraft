@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI 预览 · 本轮改动</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../static/style.css">
+<style>
+/* 本页只是评审用的取材台，不是产品页面。
+   刻意复用 ../static/style.css，这样看到的 .dict-entry 就是**线上真实样式**，
+   而不是另写一份可能已经漂移的副本。 */
+body { background: #f4f5f7; margin: 0; padding: 40px 24px 80px;
+        font-family: "Inter", -apple-system, "PingFang SC", sans-serif; color: #0f172a; }
+.pv-wrap { max-width: 1180px; margin: 0 auto; }
+.pv-h1 { font-family: "Newsreader", serif; font-weight: 400; font-size: 40px;
+          letter-spacing: -0.02em; margin: 0 0 6px; }
+.pv-sub { color: #64748b; font-size: 14px; margin: 0 0 36px; line-height: 1.7; }
+.pv-sub code { background: #e8ebf0; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+.pv-sec { font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+           text-transform: uppercase; color: #94a3b8; margin: 46px 0 18px;
+           padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+.pv-card { background: #fff; border-radius: 16px; padding: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 10px 30px -8px rgba(0,0,0,.08); }
+.pv-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+              color: #94a3b8; text-transform: uppercase; }
+.pv-pos { display: inline-block; font-size: 11px; font-weight: 600; color: #2563eb;
+           background: #eff6ff; border-radius: 999px; padding: 2px 11px; margin: 12px 0 10px; }
+.pv-word { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+.pv-phon { color: #94a3b8; font-style: italic; font-size: 14px; margin: 4px 0 12px; }
+.pv-def { font-size: 16px; color: #334155; }
+.pv-raw { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e2e8f0;
+           font-size: 11px; color: #94a3b8; line-height: 1.6; }
+.pv-raw code { display: block; margin-top: 4px; font-size: 11px;
+                background: #f8fafc; padding: 6px 8px; border-radius: 6px;
+                word-break: break-all; color: #64748b; }
+
+/* 进度条演示台 */
+.pv-prog { background: #fff; border-radius: 16px; padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 10px 30px -8px rgba(0,0,0,.08); }
+.pv-prog + .pv-prog { margin-top: 14px; }
+.pv-note { font-size: 12px; color: #94a3b8; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="pv-wrap">
+  <h1 class="pv-h1">本轮改动 · 效果评审台</h1>
+  <p class="pv-sub">
+    下面全部是<b>线上容器的真实渲染输出</b>，不是示意图。样式直接引用
+    <code>../static/style.css</code>，所以 .dict-entry 就是你会在正式卡片上看到的模样。<br>
+    每张卡底部附了 ECDICT 的原始 <code>translation</code>，方便你对照规范化前后的差别。
+  </p>
+
+  <div class="pv-sec">一 · 词典条目块（卡片背面）</div>
+  <div class="pv-grid">
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">adj.</div>
+        <div class="pv-word">ubiquitous</div>
+        <div class="pv-phon">/ju:&#x27;bikwitәs/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★☆☆☆☆</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">adj.</span><span class="de-zh">无所不在的, 到处存在的, 普遍存在的</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def">s being present everywhere at once</li></ol></div><div class="de-tags"><span class="de-tag">GRE</span></div><div class="de-freq">语料库词频 · COCA 8,148</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>a. 无所不在的, 到处存在的, 普遍存在的</code>
+      </div>
+    </div>
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">n.</div>
+        <div class="pv-word">foot</div>
+        <div class="pv-phon">/fut/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★★★★★</span><span class="de-oxford" title="牛津核心词表">牛津核心</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">n.</span><span class="de-zh">脚, 步调, 英尺, 底部, 末尾, 步兵\nvt. 走在...上, 给...换底, 支付\nvi. 跳舞, 步行, 总计</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def"><span class="de-pos de-pos-en">n.</span>the part of the leg of a human being below the ankle joint\nn. a linear unit of length equal to 12 inches or a third of a yard\nn. the lower part of anything\nn. any of various organs of locomotion or attachment in invertebrates</li></ol></div><div class="de-section"><div class="de-section-label">词形变化</div><div class="de-forms"><span class="de-form"><i>复数</i>feet</span><span class="de-form"><i>现在分词</i>footing</span><span class="de-form"><i>过去式</i>footed</span><span class="de-form"><i>第三人称单数</i>foots</span><span class="de-form"><i>过去分词</i>footed</span></div></div><div class="de-tags"><span class="de-tag">中考</span><span class="de-tag">高考</span><span class="de-tag">雅思</span></div><div class="de-freq">语料库词频 · COCA 380</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>n. 脚, 步调, 英尺, 底部, 末尾, 步兵\nvt. 走在...上, 给...换底, 支付\nvi. 跳舞, 步行, 总计</code>
+      </div>
+    </div>
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">adj.</div>
+        <div class="pv-word">meticulous</div>
+        <div class="pv-phon">/mә&#x27;tikjulәs/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★☆☆☆☆</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">adj.</span><span class="de-zh">一丝不苟的, 精确的, 过细的</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def"><span class="de-pos de-pos-en">adj.</span>marked by precise accordance with details\ns. marked by extreme care in treatment of details</li></ol></div><div class="de-tags"><span class="de-tag">托福</span><span class="de-tag">雅思</span><span class="de-tag">GRE</span></div><div class="de-freq">语料库词频 · COCA 11,107</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>a. 一丝不苟的, 精确的, 过细的</code>
+      </div>
+    </div>
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">adj.</div>
+        <div class="pv-word">regardless</div>
+        <div class="pv-phon">/ri&#x27;gɑ:dlis/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★★☆☆☆</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">adj.</span><span class="de-zh">不管, 不注意, 不顾</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def"><span class="de-pos de-pos-en">adv.</span>in spite of everything; without regard to drawbacks</li></ol></div><div class="de-tags"><span class="de-tag">高考</span><span class="de-tag">四级</span><span class="de-tag">六级</span><span class="de-tag">考研</span><span class="de-tag">托福</span><span class="de-tag">雅思</span></div><div class="de-freq">语料库词频 · COCA 2,899</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>a. 不管, 不注意, 不顾</code>
+      </div>
+    </div>
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">adj.</div>
+        <div class="pv-word">compelling</div>
+        <div class="pv-phon">/kәm&#x27;peliŋ/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★★☆☆☆</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">adj.</span><span class="de-zh">强制的, 强迫性的, 激发兴趣的</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def"><span class="de-pos de-pos-en">adj.</span>driving or forcing\ns. tending to persuade by forcefulness of argument</li></ol></div><div class="de-section"><div class="de-section-label">词形变化</div><div class="de-forms"><span class="de-form"><i>现在分词</i>compelling</span></div></div><div class="de-tags"><span class="de-tag">考研</span><span class="de-tag">GRE</span></div><div class="de-freq">语料库词频 · COCA 4,879</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>a. 强制的, 强迫性的, 激发兴趣的</code>
+      </div>
+    </div>
+    <div class="pv-card">
+      <div class="pv-face">
+        <div class="pv-kicker">DEFINITION &amp; USAGE</div>
+        <div class="pv-pos">adj.</div>
+        <div class="pv-word">resilient</div>
+        <div class="pv-phon">/ri&#x27;ziliәnt/</div>
+        <div class="pv-def">（此处为 AI 生成的中文释义）</div>
+        <div class="dict-entry"><div class="de-head"><span class="de-source">ECDICT 权威词库</span></div><div class="de-badges"><span class="de-star" title="柯林斯词典星级">★☆☆☆☆</span></div><ol class="de-senses"><li class="de-sense"><span class="de-pos">adj.</span><span class="de-zh">弹回的, 有弹力的\n[医] 回弹的, 回能的</span></li></ol><div class="de-section"><div class="de-section-label">English</div><ol class="de-defs"><li class="de-def"><span class="de-pos de-pos-en">adj.</span>recovering readily from adversity, depression, or the like</li></ol></div><div class="de-tags"><span class="de-tag">GRE</span></div><div class="de-freq">语料库词频 · COCA 10,634</div></div>
+        <div class="tpl-license-footer" style="margin-top:18px;font-size:10.5px;color:#94a3b8;text-align:center;">Design: CC-BY-4.0 | LC Learning</div>
+      </div>
+      <div class="pv-raw">
+        <span>ECDICT 原始 translation：</span>
+        <code>a. 弹回的, 有弹力的\n[医] 回弹的, 回能的</code>
+      </div>
+    </div></div>
+
+  <div class="pv-sec">二 · 生成进度条</div>
+  <div class="pv-prog">
+    <div class="gen-progress">
+      <div class="gen-progress-head">
+        <span class="loading-step" id="d-step">正在拆分知识点并生成卡片...</span>
+        <span class="gen-progress-pct" id="d-pct">0%</span>
+      </div>
+      <div class="gen-progress-track" id="d-bar">
+        <div class="gen-progress-fill" id="d-fill"></div>
+      </div>
+      <div class="loading-sub" id="d-sub">基于认知科学提炼最小信息元</div>
+    </div>
+    <div class="pv-note">这是<b>真进度条</b>：4 个真实阶段锚点（8 → 22 → 34 → 76 → 100），锚点之间指数爬升但锁死在 96，只在真完成时才给 100。填充条上的波点纹理来自你给的 loading-85——它承担真实职责：宽度停住时，纹理仍在滚，用户不会误判为卡死。</div>
+  </div>
+  <div class="pv-prog">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="loading-29"></span>
+      <span style="font-size:13px;color:#475569;">loading-29 · 用在「单卡重修」的按钮级操作上（那里放不下进度条）</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// 复刻 app.js 里 GEN_PROGRESS 的追击算法，仅用于本页演示。
+// 注意：真实实现里数值由 requestAnimationFrame 驱动、目标值由真实阶段事件推动；
+// 这里只是把同一套曲线重放一遍给你看观感。
+(function () {
+  const fill = document.getElementById('d-fill');
+  const pct = document.getElementById('d-pct');
+  const bar = document.getElementById('d-bar');
+  const step = document.getElementById('d-step');
+  const sub = document.getElementById('d-sub');
+  const ANCHOR = [8, 22, 34, 76, 100];
+  const LABEL = [
+    '正在深度解析材料脉络与核心考点...',
+    '正在解析文档内容...',
+    '正在拆分知识点并生成卡片...',
+    '正在执行 A 级格式质检与模板注入...',
+    '完成',
+  ];
+  let cur = 0, target = 0, raf = null, i = 0, t0 = Date.now();
+
+  function paint() {
+    fill.style.width = cur.toFixed(2) + '%';
+    pct.textContent = Math.round(cur) + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(cur)));
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    sub.textContent = '已用 ' + sec + ' 秒 · 正在逐张校对排版与挖空语法';
+  }
+  function tick() {
+    const diff = target - cur;
+    if (Math.abs(diff) < 0.12) { cur = target; paint(); raf = null; return; }
+    cur += diff * 0.085;
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+  function to(v) { target = v; if (raf === null) raf = requestAnimationFrame(tick); }
+
+  start();
+  function start() {
+    cur = 0; target = 0; i = 0; t0 = Date.now(); paint();
+    to(ANCHOR[0]);
+    step.textContent = LABEL[0];
+    const creep = setInterval(() => {
+      if (target >= 96 || i >= ANCHOR.length) return;
+      to(target + Math.max(0.3, (96 - target) * 0.014));
+    }, 700);
+    const stageTimer = setInterval(() => {
+      i++;
+      if (i < ANCHOR.length - 1) {
+        to(ANCHOR[i]);
+        step.textContent = LABEL[i];
+      } else {
+        clearInterval(creep); clearInterval(stageTimer);
+        to(100); step.textContent = '完成 · 页面会在 480ms 后收起进度条';
+        setTimeout(() => {
+          step.textContent = '（演示循环重新开始）';
+          setTimeout(start, 900);
+        }, 1400);
+      }
+    }, 1600);
+  }
+})();
+</script>
+</body>
+</html>

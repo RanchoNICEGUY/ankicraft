@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+genanki==0.13.1
+openai==1.59.6
+python-multipart==0.0.20
+python-docx==1.1.2
+httpx==0.28.1
+pdfplumber==0.11.4
+python-pptx==1.0.2
+openpyxl==3.1.5
+# 管理后台 passkey / Touch ID / Face ID（WebAuthn）。2026-10-11 引入。
+# 纯 Python 包 + cbor2/cryptography/pyOpenSSL（均有 manylinux wheel，不需要编译工具链）。
+webauthn==3.0.1

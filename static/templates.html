@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anki 模板展厅 · 15 套真实排版与题型预览 | Anki 小工坊</title>
+  <meta name="description" content="零算力免登录！真实体验 Anki 小工坊 15 套排版与互动题型模板（含代码高亮、医学生折叠、考研康奈尔双栏、选择/排序/配对互动题）。卡片真实 3D 翻转，预览即成品。">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/ix.css">
+  <style>
+    body {
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      margin: 0; padding: 0;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ======= 顶栏 ======= */
+    .gallery-topbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 32px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .gallery-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .gallery-brand img { width: 30px; height: 30px; }
+    .gallery-brand span { font-weight: 800; font-size: 16px; }
+    .gallery-nav-actions { display: flex; align-items: center; gap: 14px; }
+    .nav-link { font-size: 13.5px; color: #64748b; text-decoration: none; font-weight: 500; }
+    .nav-link:hover { color: #e2231a; }
+    .theme-btn {
+      background: none; border: 1px solid #e2e8f0;
+      border-radius: 999px; padding: 5px 12px; cursor: pointer;
+      font-size: 13px; color: inherit; display: flex; align-items: center; gap: 5px;
+    }
+
+    /* ======= Hero 区 ======= */
+    .gallery-hero {
+      text-align: center;
+      padding: 56px 20px 28px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    /* 标题入场动画 */
+    .gallery-hero .hero-badge {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      color: #e2231a; background: #fef2f2;
+      padding: 4px 14px; border-radius: 999px; margin-bottom: 12px;
+      opacity: 0;
+      animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.05s forwards;
+    }
+    .gallery-hero h1 {
+      font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px;
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) 0.15s forwards;
+    }
+    .gallery-hero p {
+      font-size: 15px; color: #64748b; margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) 0.25s forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ======= 过滤标签 ======= */
+    .gallery-filter {
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) 0.35s forwards;
+    }
+    .filter-btn {
+      background: #ffffff; border: 1px solid #e2e8f0;
+      color: #64748b; padding: 7px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .filter-btn:hover {
+      background: #f1f5f9; border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+    .filter-btn.active {
+      background: #0f172a; color: #fff; border-color: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.18);
+    }
+
+    /* ======= 展厅网格 ======= */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 26px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* 卡片容器 — 进场动画 */
+    .tpl-card-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s, border-color 0.25s;
+      /* 进场初始态，由 JS 控制 */
+      opacity: 0;
+      transform: translateY(36px);
+    }
+    .tpl-card-wrap.card-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .tpl-card-wrap:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 16px 40px -8px rgba(0,0,0,0.10);
+      border-color: #cbd5e1;
+    }
+
+    /* 卡片头部 */
+    .tpl-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .tpl-title-text { font-size: 15px; font-weight: 700; }
+    .tpl-meta-tag { font-size: 12px; color: #64748b; }
+    .tpl-license-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+      background: #f1f5f9; color: #64748b;
+    }
+
+    /* 展示区 */
+    .tpl-card-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 280px;
+    }
+
+    /* ======= 3D 翻转卡 — hover 触发 ======= */
+    .showcase-card {
+      perspective: 1000px;
+      width: 100%;
+    }
+    /* hover 自动翻转（CSS 原生） */
+    .showcase-card:hover .card-inner {
+      transform: rotateY(180deg);
+    }
+    /* 点击切换 flipped 类会覆盖 hover */
+    .showcase-card .card-inner {
+      cursor: pointer;
+      min-height: 240px;
+      transition: transform 0.55s cubic-bezier(0.2,0.8,0.2,1);
+    }
+    .showcase-card .card-inner.flipped {
+      transform: rotateY(180deg) !important;
+    }
+    /* hover 时 flipped 状态反向 */
+    .showcase-card:hover .card-inner.flipped {
+      transform: rotateY(0deg) !important;
+    }
+
+    .showcase-card .card-face {
+      min-height: 240px;
+      box-sizing: border-box;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      padding: 20px;
+      position: relative;
+      background: #fff;
+    }
+    .flip-tag {
+      position: absolute; top: 12px; right: 12px;
+      font-size: 11px; font-weight: 600;
+      color: #2563eb; background: #eff6ff;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* hover 提示标签 */
+    .hover-hint {
+      position: absolute;
+      bottom: 10px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px; color: #94a3b8;
+      background: rgba(248,250,252,0.85);
+      padding: 2px 8px; border-radius: 999px;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .showcase-card:hover .hover-hint { opacity: 0; }
+
+    /* 卡片底部 */
+    .tpl-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      font-size: 12.5px;
+    }
+    .btn-apply {
+      font-size: 12.5px; font-weight: 700; color: #fff;
+      background: #e2231a; padding: 6px 14px;
+      border-radius: 8px; text-decoration: none;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-apply:hover { background: #b91c1c; transform: translateY(-1px); }
+
+    /* ======= Filter 切换淡出淡入 ======= */
+    .gallery-grid.fading {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .gallery-grid.fading-in {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* ======= 深色主题 ======= */
+    [data-theme="dark"] body { background: #0f172a; color: #f8fafc; }
+    [data-theme="dark"] .gallery-topbar { background: rgba(15,23,42,0.9); border-color: #1e293b; }
+    [data-theme="dark"] .filter-btn { background: #1e293b; border-color: #334155; color: #94a3b8; }
+    [data-theme="dark"] .filter-btn.active { background: #f8fafc; color: #0f172a; }
+    [data-theme="dark"] .tpl-card-wrap { background: #141b2d; border-color: #1e293b; }
+    [data-theme="dark"] .showcase-card .card-face { background: #1e293b; border-color: #334155; }
+    [data-theme="dark"] .tpl-card-header,
+    [data-theme="dark"] .tpl-card-footer { border-color: #1e293b; }
+
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-hero h1 { font-size: 26px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/sparkle.css">
+</head>
+<body class="sparkle-bg">
+  <div class="sparkle-cursor-dot" aria-hidden="true"></div>
+
+  <header class="gallery-topbar sparkle-glass">
+    <a href="/" class="gallery-brand">
+      <img src="/logo-wordmark.svg" alt="LC Learning" class="brand-wordmark theme-light-only">
+      <img src="/logo-wordmark-light.svg" alt="LC Learning" class="brand-wordmark theme-dark-only">
+      <span>模板展厅</span>
+    </a>
+    <div class="gallery-nav-actions">
+      <a href="/intro" class="nav-link">← 产品介绍</a>
+      <a href="/app" class="nav-link" style="color:#e2231a;font-weight:700;">去制卡 →</a>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <span id="theme-ico">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="gallery-hero">
+      <span class="hero-badge">预览即成品</span>
+      <h1>15 套排版与互动题型实测展厅</h1>
+      <p>悬浮任意卡片即可预览翻面效果，点击锁定。排版与导出后的 Anki 卡包 100% 一致。</p>
+
+      <div class="gallery-filter" id="filter-bar">
+        <button class="filter-btn active" data-filter="all">全部展示 (15)</button>
+        <button class="filter-btn" data-filter="pro">学科专业·代码/医考/考研 (4)</button>
+        <button class="filter-btn" data-filter="interactive">互动题型·可交互 (4)</button>
+        <button class="filter-btn" data-filter="prettify">Prettify 开源系列 (4)</button>
+        <button class="filter-btn" data-filter="classic">经典自研·通用/词汇/填空 (3)</button>
+      </div>
+    </section>
+
+    <section class="gallery-grid" id="gallery-grid">
+      <!-- 动态渲染 -->
+    </section>
+  </main>
+
+  <script src="/ix.js"></script>
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const cur = html.getAttribute("data-theme") || "light";
+      const next = cur === "light" ? "dark" : "light";
+      html.setAttribute("data-theme", next);
+      document.getElementById("theme-ico").textContent = next === "dark" ? "☀️" : "🌙";
+    }
+
+    const TEMPLATES_SHOW = [
+      // 1. 学科专业
+      {
+        id: "code_craft", category: "pro",
+        name: "极简代码卡", tag: "CS / 编程题 / 算法", license: "MIT",
+        front: `<div class="code-window-bar"><span class="win-dot dot-red"></span><span class="win-dot dot-yellow"></span><span class="win-dot dot-green"></span><span class="win-title">Code Craft</span></div>
+<div class="face-kicker">CODE &amp; TECH · 问题</div>
+<div class="front-text">二分查找（Binary Search）的时间复杂度与前提条件？</div>`,
+        back: `<div class="code-window-bar"><span class="win-dot dot-red"></span><span class="win-dot dot-yellow"></span><span class="win-dot dot-green"></span><span class="win-title">Solution</span></div>
+<div class="card-divider"></div>
+<div class="face-kicker" style="color:var(--accent,#2563eb)">SOLUTION · 核心实现与复杂度</div>
+<div class="back-text">
+  <p>1. <b>时间复杂度</b>：O(log n)，空间复杂度：O(1)</p>
+  <p>2. <b>前提</b>：数组单调有序，且支持随机下标访问。</p>
+  <pre style="background:#1e293b;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-size:12px;margin-top:6px;overflow-x:auto;"><code>def binary_search(arr, target):
+    l, r = 0, len(arr) - 1
+    while l &lt;= r:
+        m = (l + r) // 2
+        if arr[m] == target: return m
+        elif arr[m] &lt; target: l = m + 1
+        else: r = m - 1
+    return -1</code></pre>
+</div>`,
+        tplClass: "tpl-code",
+      },
+      {
+        id: "med_foldout", category: "pro",
+        name: "医考·层级折叠卡", tag: "临床执医 / 病理解剖", license: "CC-BY-4.0",
+        front: `<div class="med-badge">MED FOCUS · 临床聚焦</div>
+<div class="front-text">急性心肌梗死常见心肌损伤标志物的动态演变？</div>`,
+        back: `<div class="med-badge">MED FOCUS · 诊断解析</div>
+<div class="card-divider"></div>
+<div class="back-text">
+  <details open style="margin-bottom:8px;border:1px solid #e2e8f0;padding:8px;border-radius:6px;background:#f8fafc;">
+    <summary style="font-weight:700;cursor:pointer;">▶ 肌钙蛋白 (cTnI / cTnT) —— 特异性最高</summary>
+    <p style="margin-top:6px;font-size:12.5px;">3-4h 升高，11-24h 达峰，持续 7-14 天，诊断金标准。</p>
+  </details>
+  <details style="border:1px solid #e2e8f0;padding:8px;border-radius:6px;background:#f8fafc;">
+    <summary style="font-weight:700;cursor:pointer;">▶ CK-MB —— 诊断早期再梗死</summary>
+    <p style="margin-top:6px;font-size:12.5px;">4h 升高，16-24h 达峰，3-4天恢复，用于判断有无再梗死。</p>
+  </details>
+</div>`,
+        tplClass: "tpl-med",
+      },
+      {
+        id: "cornell_divided", category: "pro",
+        name: "考研·康奈尔双栏卡", tag: "法考法条 / 考研政治大题", license: "MIT",
+        front: `<div class="cornell-header"><span class="cornell-tag">CORNELL NOTES · 核心考点</span></div>
+<div class="front-text">新民主主义革命的总路线与核心标志是什么？</div>`,
+        back: `<div class="cornell-header"><span class="cornell-tag">CORNELL BREAKDOWN</span></div>
+<div class="card-divider"></div>
+<div class="back-text">
+  <div style="display:grid;grid-template-columns:90px 1fr;gap:10px;border-top:1px dashed #d97706;padding-top:10px;">
+    <div style="font-weight:700;color:#b45309;font-size:12px;">【核心标志】</div>
+    <div>无产阶级领导权是新民主主义革命的根本标志和核心。</div>
+    <div style="font-weight:700;color:#b45309;font-size:12px;">【三大法宝】</div>
+    <div>统一战线、武装斗争、党的建设。</div>
+  </div>
+</div>`,
+        tplClass: "tpl-cornell",
+      },
+      {
+        id: "marker_highlight", category: "pro",
+        name: "手绘荧光划线卡", tag: "手账笔记 / 划重点", license: "MIT",
+        front: `<div class="marker-tape"></div>
+<div class="face-kicker">HIGHLIGHT · 重点标记</div>
+<div class="front-text">凯恩斯有效需求不足理论的<span class="marker-text" style="background:linear-gradient(104deg, rgba(254, 240, 138, 0.8) 0.9%, rgba(253, 224, 71, 0.85) 98%);padding:1px 6px;border-radius:3px;">三大基本心理规律</span>是什么？</div>`,
+        back: `<div class="marker-tape"></div>
+<div class="card-divider"></div>
+<div class="back-text">
+  <p>1. <span style="background:rgba(254, 240, 138, 0.8);padding:1px 4px;">边际消费倾向递减规律</span>：收入增加时消费增加但增幅递减；</p>
+  <p>2. <span style="background:rgba(245, 158, 11, 0.25);padding:1px 4px;">资本边际效率递减规律</span>：投资增加导致预期利润率下降；</p>
+  <p>3. <span style="background:rgba(254, 240, 138, 0.8);padding:1px 4px;">流动偏好规律</span>：偏好持有货币导致有效需求不足。</p>
+</div>`,
+        tplClass: "tpl-marker",
+      },
+
+      // 2. 互动题型
+      {
+        id: "interactive_choice", category: "interactive",
+        name: "互动·选择题", tag: "即选即判 · 原生作答", license: "MIT 原创",
+        isIx: true, ixType: "choice",
+        front: "细胞有氧呼吸过程中，氧化磷酸化合成 ATP 的场所是？",
+        options: ["高尔基体", "*线粒体内膜", "核糖体", "中心体"],
+        back: "解析：线粒体内膜折叠形成嵴，布满电子传递链与 ATP 合成酶复合体。",
+      },
+      {
+        id: "interactive_typein", category: "interactive",
+        name: "互动·打字填空题", tag: "键盘输入 · 智能纠错", license: "MIT 原创",
+        isIx: true, ixType: "typein",
+        front: "水分子由两个 [[氢]] 原子和一个 [[氧]] 原子组成。",
+        back: "解析：化学式为 H2O，属于极性共价键化合物。",
+      },
+      {
+        id: "interactive_order", category: "interactive",
+        name: "互动·排序题", tag: "FLIP 丝滑拖拽 / 点选", license: "MIT 原创",
+        isIx: true, ixType: "order",
+        front: "请按光合作用反应进行的先后顺序排列：",
+        items: ["水光解产生氧气与NADPH", "ATP合成", "二氧化碳固定", "C3还原合成葡萄糖"],
+        back: "解析：前两步为光反应，后两步为暗反应阶段。",
+      },
+      {
+        id: "interactive_match", category: "interactive",
+        name: "互动·配对题", tag: "两列点选连线匹配", license: "MIT 原创",
+        isIx: true, ixType: "match",
+        front: "将下列细胞结构与其功能准确配对：",
+        pairs: ["核糖体 :: 蛋白质合成", "叶绿体 :: 光合作用", "内质网 :: 脂质合成与加工"],
+        back: "解析：细胞器分工合作，构成了高度有序的生命系统。",
+      },
+
+      // 3. Prettify 系列
+      {
+        id: "prettify_minimal", category: "prettify",
+        name: "Prettify 极简", tag: "MIT 开源设计", license: "MIT",
+        front: `<div class="pf-shell pf-theme--minimal"><div class="pf-card"><div class="pf-deck">PSYCHOLOGY · 认知心理学</div><div class="pf-field">什么是艾宾浩斯遗忘曲线的核心规律？</div></div></div>`,
+        back: `<div class="pf-shell pf-theme--minimal"><div class="pf-card"><div class="pf-deck">PSYCHOLOGY · 认知心理学</div><div class="pf-field">什么是艾宾浩斯遗忘曲线的核心规律？</div><hr class="pf-divider"><div class="pf-field pf-field--back">遗忘进程是不均衡的，呈现「先快后慢」。在识记后短时间内遗忘最快，随后渐趋平缓。</div><div class="pf-foot">Template: Prettify by @pranavdeshai · MIT</div></div></div>`,
+        tplClass: "tpl-prettify",
+      },
+      {
+        id: "prettify_nord", category: "prettify",
+        name: "Prettify 北欧", tag: "冷色护眼 Nord 配色", license: "MIT",
+        front: `<div class="pf-shell pf-theme--nord"><div class="pf-card"><div class="pf-deck">CS · NETWORK PROTOCOL</div><div class="pf-field">RESTful API 的核心设计原则？</div></div></div>`,
+        back: `<div class="pf-shell pf-theme--nord"><div class="pf-card"><div class="pf-deck">CS · NETWORK PROTOCOL</div><div class="pf-field">RESTful API 的核心设计原则？</div><hr class="pf-divider"><div class="pf-field pf-field--back">资源基于 URI 标识；使用标准 HTTP 方法（GET/POST/PUT/DELETE）；无状态通信；支持 JSON 交换。</div><div class="pf-foot">Template: Prettify by @pranavdeshai · MIT</div></div></div>`,
+        tplClass: "tpl-prettify",
+      },
+      {
+        id: "prettify_dracula", category: "prettify",
+        name: "Prettify 暗夜", tag: "极客高对比 Dracula", license: "MIT",
+        front: `<div class="pf-shell pf-theme--dracula"><div class="pf-card"><div class="pf-deck">CS · NETWORK</div><div class="pf-field">TCP 与 UDP 的核心区别是什么？</div></div></div>`,
+        back: `<div class="pf-shell pf-theme--dracula"><div class="pf-card"><div class="pf-deck">CS · NETWORK</div><div class="pf-field">TCP 与 UDP 的核心区别是什么？</div><hr class="pf-divider"><div class="pf-field pf-field--back">TCP 是面向连接、可靠交付、基于字节流的双工协议；UDP 是无连接、面向报文的轻量协议。</div><div class="pf-foot">Template: Prettify by @pranavdeshai · MIT</div></div></div>`,
+        tplClass: "tpl-prettify",
+      },
+      {
+        id: "prettify_cloze", category: "prettify",
+        name: "Prettify 填空", tag: "优雅遮罩挖空", license: "MIT",
+        front: `<div class="pf-shell pf-theme--minimal"><div class="pf-card"><div class="pf-deck">PHYSICS · 经典力学</div><div class="pf-field">牛顿第一定律又称 <span class="pf-cloze pf-cloze--masked">惯性定律</span>，物体在不受外力作用时保持 <span class="pf-cloze pf-cloze--masked">静止或匀速直线运动</span> 状态。</div></div></div>`,
+        back: `<div class="pf-shell pf-theme--minimal"><div class="pf-card"><div class="pf-deck">PHYSICS · 经典力学</div><div class="pf-field">牛顿第一定律又称 <span class="pf-cloze">惯性定律</span>，物体在不受外力作用时保持 <span class="pf-cloze">静止或匀速直线运动</span> 状态。</div><hr class="pf-divider"><div class="pf-field pf-field--back">牛顿第一定律揭示了力是改变物体运动状态的原因。</div><div class="pf-foot">Template: Prettify by @pranavdeshai · MIT</div></div></div>`,
+        tplClass: "tpl-prettify",
+      },
+
+      // 4. 经典自研
+      {
+        id: "modern_qa", category: "classic",
+        name: "现代简约卡", tag: "白底黑字 · 清爽通吃", license: "CC-BY-4.0",
+        front: `<div class="face-kicker">QUESTION · 问题</div>
+<div class="front-text">光电效应方程的内容与物理意义？</div>`,
+        back: `<div class="face-kicker">ANSWER · 答案</div>
+<div class="card-divider"></div>
+<div class="back-text">Ek = hν - W0。表明光电子的最大初动能只与照射光的频率有关，而与入射光强度无关，证实了光的粒子性。</div>`,
+        tplClass: "tpl-modern",
+      },
+      {
+        id: "elegant_vocab", category: "classic",
+        name: "学术雅致词汇卡", tag: "大字号音标 · 权威词库", license: "CC-BY-4.0",
+        front: `<div class="face-kicker">VOCABULARY · 词汇</div>
+<div class="vocab-word">Pragmatic</div>
+<div class="vocab-phonetic">/præɡˈmætɪk/</div>`,
+        back: `<div class="face-kicker">DEFINITION &amp; USAGE</div>
+<div class="vocab-pos-badge">adj. 核心考频释义</div>
+<div class="vocab-def">务实的，实事求是的，注重实效的</div>
+<div class="vocab-example">"A pragmatic approach to solving real problems."</div>`,
+        tplClass: "tpl-vocab",
+      },
+      {
+        id: "cloze_highlight", category: "classic",
+        name: "荧光高亮挖空卡", tag: "法考/医学挖空遮罩", license: "CC-BY-4.0",
+        front: `<div class="face-kicker">CLOZE · 填空记忆</div>
+<div class="cloze-body">中华人民共和国的一切权力属于 <span class="cloze-mask" onclick="this.classList.toggle('revealed')">人民</span>。人民行使国家权力的机关是全国人民代表大会和 <span class="cloze-mask" onclick="this.classList.toggle('revealed')">地方各级人民代表大会</span>。</div>`,
+        back: `<div class="face-kicker">FULL ANSWER &amp; EXTENSION</div>
+<div class="cloze-body">中华人民共和国的一切权力属于 <b>人民</b>。人民行使国家权力的机关是全国人民代表大会和 <b>地方各级人民代表大会</b>。<br><br><small style="color:#64748b">宪法第二条第一款、第二款条文。</small></div>`,
+        tplClass: "tpl-cloze",
+      }
+    ];
+
+    // 渲染展厅
+    function renderGallery(filter) {
+      filter = filter || "all";
+      const container = document.getElementById("gallery-grid");
+
+      // 淡出
+      container.classList.remove("fading-in");
+      container.classList.add("fading");
+
+      setTimeout(function () {
+        container.innerHTML = "";
+
+        const items = filter === "all" ? TEMPLATES_SHOW : TEMPLATES_SHOW.filter(s => s.category === filter);
+
+        items.forEach((item, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "tpl-card-wrap";
+          // 错开延迟由 inline style 控制
+          wrap.style.transition = `opacity 0.5s ${(idx * 0.06).toFixed(2)}s cubic-bezier(0.16,1,0.3,1), transform 0.5s ${(idx * 0.06).toFixed(2)}s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s, border-color 0.25s`;
+
+          let stageHtml = "";
+          if (item.isIx) {
+            let srcHtml = "";
+            if (item.ixType === "choice") srcHtml = item.options.join("\n");
+            else if (item.ixType === "typein") srcHtml = item.front;
+            else if (item.ixType === "order") srcHtml = item.items.join("\n");
+            else if (item.ixType === "match") srcHtml = item.pairs.join("\n");
+
+            stageHtml = `
+              <div class="ix-root" data-ix="${item.ixType}" data-ix-mode="ask" id="ix-item-${idx}">
+                <div class="ix-q" style="font-weight:700;margin-bottom:12px;">${item.front}</div>
+                <div class="ix-src" style="display:none;">${srcHtml}</div>
+                <button class="ix-btn ix-btn-check" data-ix-act="check" style="margin-top:14px;">检查答案</button>
+              </div>
+            `;
+          } else {
+            stageHtml = `
+              <div class="showcase-card">
+                <div class="card-inner" onclick="toggleFlip(this)">
+                  <div class="card-face front ${item.tplClass}">
+                    <span class="flip-tag">正面 · 悬浮看反面</span>
+                    ${item.front}
+                  </div>
+                  <div class="card-face back ${item.tplClass}">
+                    <span class="flip-tag" style="background:#f0fdf4;color:#16a34a;">背面 · 答案</span>
+                    ${item.back}
+                  </div>
+                </div>
+                <span class="hover-hint">🖱️ 悬浮翻转 · 点击锁定</span>
+              </div>
+            `;
+          }
+
+          wrap.innerHTML = `
+            <div class="tpl-card-header">
+              <div>
+                <div class="tpl-title-text">${item.name}</div>
+                <div class="tpl-meta-tag">${item.tag}</div>
+              </div>
+              <span class="tpl-license-tag">${item.license}</span>
+            </div>
+            <div class="tpl-card-stage">${stageHtml}</div>
+            <div class="tpl-card-footer">
+              <span style="color:#64748b;">${item.isIx ? "直接在卡片上作答" : "悬浮预览翻面 · 点击锁定"}</span>
+              <a href="/app?tpl=${item.id}" class="btn-apply">一键套用制卡 →</a>
+            </div>
+          `;
+
+          container.appendChild(wrap);
+        });
+
+        // 挂载互动题
+        if (window.AnkiIx && typeof window.AnkiIx.mountAll === "function") {
+          window.AnkiIx.mountAll(container);
+        }
+
+        // 淡入 + 错开进场
+        container.classList.remove("fading");
+        container.classList.add("fading-in");
+
+        // 触发进场动画
+        requestAnimationFrame(() => {
+          container.querySelectorAll(".tpl-card-wrap").forEach((el, i) => {
+            requestAnimationFrame(() => {
+              el.classList.add("card-visible");
+            });
+          });
+        });
+
+      }, 200); // 等淡出完成
+    }
+
+    // 点击 toggle 锁定翻转
+    window.toggleFlip = function (inner) {
+      inner.classList.toggle("flipped");
+    };
+
+    // 过滤器点击
+    document.getElementById("filter-bar").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderGallery(e.target.getAttribute("data-filter"));
+    });
+
+    // 初始渲染
+    renderGallery("all");
+  </script>
+  <!-- 学习资源导航：指向内容簇（内链入口，同时引导用户继续了解用法）。 -->
+  <nav aria-label="学习资源" style="max-width:880px;margin:40px auto 0;padding:22px 24px 34px;border-top:1px solid #E5E7EB;font-size:13.5px;color:#4B5563;line-height:2">
+    <strong style="color:#1D1D20">Anki 学习资源</strong>　
+    <a href="/learn" style="color:#4B5563;margin-right:10px">Anki 教程</a>
+    <a href="/compare" style="color:#4B5563;margin-right:10px">工具对比</a>
+    <a href="/use" style="color:#4B5563;margin-right:10px">使用场景</a>
+    <a href="/collections" style="color:#4B5563;margin-right:10px">卡包专题</a>
+    <a href="/faq" style="color:#4B5563;margin-right:10px">常见问题</a>
+    <a href="/guide" style="color:#4B5563">使用手册</a>
+  </nav>
+  <script src="/sparkle.js"></script>
+</body>
+</html>

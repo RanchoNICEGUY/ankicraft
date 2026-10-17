@@ -1,0 +1,16 @@
+# Anki 小工坊 · 备份任务 crontab 配置
+#
+# 安装方法（在服务器上执行）：
+#   crontab -e
+#   把下面这行粘进去（去掉行首注释），保存即可
+#
+# 检查是否装好：
+#   crontab -l
+#   bash /opt/ankicraft/scripts/backup_db.sh --list
+#
+# 手动验证一次（先确认能跑通，别等出事了才发现没生效）：
+#   bash /opt/ankicraft/scripts/backup_db.sh
+
+# 每日 04:17 备份数据库。避开整点——整点是各类定时任务的高峰，
+# 错开可以减少与日志轮转、系统更新撞车的概率。04:17 也远离业务高峰。
+17 4 * * * /usr/bin/bash /opt/ankicraft/scripts/backup_db.sh >> /var/log/ankicraft_backup.log 2>&1

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anki 小工坊 | AI 自动制卡与 Anki 自动化制卡工具，一键生成 Anki 记忆卡片 · 兰彻同学</title>
+  <meta name="description" content="兰彻同学（Rancho）学习工具站：核心产品【Anki 小工坊】是一款基于 AI 的在线 Anki 自动化制卡平台。输入文字、笔记或 Word 文档，40秒全自动提炼生成符合艾宾浩斯记忆曲线的标准 Anki 记忆卡片与 .apkg 卡包。内置 15 套精雕高颜值排版模板、权威词典与互动题型，无需安装复杂插件，手机电脑一秒导入即背。">
+  <meta name="keywords" content="Anki, Anki制卡, Anki自动化, Anki插件, Anki卡片制作, Anki卡包, Anki模板, Anki题库, AI制卡, AI Anki, 艾宾浩斯记忆法, 背诵卡片生成器, 考研Anki, 雅思Anki, 托福Anki, 医学Anki, 法考Anki, 英语单词卡, 知识点切片, 记忆卡片生成, flashcards generator, Ankiweb, 兰彻同学, LC Learning">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.lanche.website/">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.lanche.website/">
+  <meta property="og:title" content="Anki 小工坊 | AI 自动制卡与 Anki 自动化制卡工具 · 兰彻同学">
+  <meta property="og:description" content="输入文字或 Word，AI 自动切片提炼核心知识点，生成高颜值、免配置、带词典的 Anki 记忆卡包。">
+  <meta property="og:image" content="https://www.lanche.website/apple-touch-icon.png">
+  <meta property="og:site_name" content="兰彻同学 · LC Learning">
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="兰彻同学 · Anki 小工坊 | AI 智能 Anki 自动化制卡平台">
+  <meta name="twitter:description" content="把大段笔记与教材一键转化为能直接在 Anki 客户端中背诵的高颜值卡包。">
+  <meta name="twitter:image" content="https://www.lanche.website/apple-touch-icon.png">
+  <!-- JSON-LD 结构化数据 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://www.lanche.website/#website",
+        "url": "https://www.lanche.website/",
+        "name": "兰彻同学 · LC Learning",
+        "description": "专为学习者打造的 AI 智能学习工具站，核心产品 Anki 小工坊提供一键 Anki 自动化制卡服务。"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.lanche.website/#anki-app",
+        "name": "Anki 小工坊",
+        "url": "https://www.lanche.website/AI-Anki",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All (Web, Windows, macOS, iOS, Android)",
+        "description": "AI 自动化 Anki 记忆卡片生成器，支持文本/文档切片、15 套高颜值排版模板、权威词典内联与标准 .apkg 卡包导出。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <style>
+    :root {
+      --red: #E2231A;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --dark: #1D1D20;
+      --gray: #8E8E93;
+      --bg: #F5F6F8;
+      --surface: #ffffff;
+      --border: #E5E7EB;
+      --text: #1D1D20;
+      --muted: #8E8E93;
+      --body: #4B5563;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "PingFang SC", "Segoe UI", "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    /* ---------- 顶栏 ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 40px;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .brand img.brand-wordmark { width: auto; height: 34px; border-radius: 0; }
+    .brand .name { font-size: 17px; font-weight: 700; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .nav { display: flex; align-items: center; gap: 4px; }
+    .nav-item {
+      position: relative;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .nav-item:hover { background: #eee; }
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px -8px rgba(0,0,0,0.15);
+      padding: 6px;
+      display: none;
+      z-index: 200;
+    }
+    .dropdown.open .dropdown-menu { display: block; }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .dropdown-item:hover { background: #f3f4f6; }
+    .dropdown-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+    .dropdown-item .tag { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 72px 40px 24px;
+      text-align: center;
+    }
+    .avatar-img {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+      margin: 0 auto 22px;
+      border: 3px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--border), 0 10px 28px -8px rgba(0,0,0,0.22);
+      background: var(--surface);
+    }
+    .hero h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .hero .title { font-size: 17px; color: var(--muted); margin-bottom: 4px; }
+    .hero .title b { color: var(--red); font-weight: 600; }
+    .hero .bio {
+      max-width: 660px;
+      margin: 22px auto 0;
+      font-size: 16px;
+      color: var(--body);
+      line-height: 1.85;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 26px; }
+    .tag {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--body);
+    }
+    .tag.red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+
+    /* ---------- 硬事实条 ---------- */
+    .stats {
+      max-width: 900px;
+      margin: 40px auto 0;
+      padding: 0 40px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .stat .num { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .stat .num small { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .stat .lbl { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+
+    /* ---------- 通用区块 ---------- */
+    .section { max-width: 900px; margin: 0 auto; padding: 56px 40px 0; }
+    .section > h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+    .section > .lead {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+    .prose { font-size: 15.5px; color: var(--body); line-height: 1.9; }
+    .prose p + p { margin-top: 14px; }
+    .prose b { color: var(--text); font-weight: 600; }
+
+    /* ---------- 方法论卡片 ---------- */
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+    .card .src {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--body); line-height: 1.75; }
+
+    /* ---------- 产品 ---------- */
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px -8px rgba(0,0,0,0.12);
+      border-color: var(--red);
+    }
+    .product-card .icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 16px;
+    }
+    .product-card h3 { font-size: 17px; margin-bottom: 8px; }
+    .product-card p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .product-card .go { font-size: 13px; color: var(--red); font-weight: 600; margin-top: 14px; }
+
+    /* ---------- 找到我 ---------- */
+    .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .16s, transform .16s, box-shadow .16s;
+    }
+    .link-card:hover {
+      border-color: var(--red);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px -6px rgba(0,0,0,.12);
+    }
+    .link-ico {
+      flex: 0 0 38px;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .link-txt { min-width: 0; }
+    .link-txt b { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .link-txt i {
+      display: block;
+      font-style: normal;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .link-card.hl { border-color: var(--red-border); background: var(--red-soft); }
+    .link-card.hl .link-ico { background: var(--red); color: #fff; }
+
+    .footer {
+      text-align: center;
+      padding: 44px 32px 40px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 72px;
+    }
+    .footer .flinks { margin-bottom: 10px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+    .footer .flinks a { text-decoration: none; color: var(--muted); }
+    .footer .flinks a:hover { color: var(--red); }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 820px) {
+      .topbar { padding: 12px 18px; }
+      .brand .name { font-size: 15px; }
+      .hero { padding: 48px 20px 20px; }
+      .hero h1 { font-size: 32px; }
+      .stats { grid-template-columns: repeat(2, 1fr); padding: 0 20px; margin-top: 32px; }
+      .section { padding: 44px 20px 0; }
+      .cards { grid-template-columns: 1fr; }
+      .links { grid-template-columns: 1fr; }
+      .footer { margin-top: 52px; }
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 28px; }
+      .avatar-img { width: 92px; height: 92px; }
+      .stat .num { font-size: 20px; }
+      .nav-item { padding: 7px 10px; font-size: 13px; }
+    }
+
+    /* ---------- 全局通知横幅 ---------- */
+    #ann-banner-host { position: sticky; top: 0; z-index: 900; }
+    .ann-banner {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 18px; font-size: 13.5px; line-height: 1.6;
+      border-bottom: 1px solid transparent;
+      animation: annIn .28s cubic-bezier(.2,.8,.3,1);
+    }
+    @keyframes annIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .ann-banner.ann-hide { opacity: 0; transform: translateY(-8px); transition: .2s; }
+    .ann-banner.ann-info    { background: #EFF6FF; border-bottom-color: #BFDBFE; color: #1E40AF; }
+    .ann-banner.ann-warning { background: #FFFBEB; border-bottom-color: #FDE68A; color: #92400E; }
+    .ann-banner.ann-success { background: #F0FDF4; border-bottom-color: #BBF7D0; color: #166534; }
+    .ann-icon {
+      flex: 0 0 19px; width: 19px; height: 19px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; margin-top: 1px; color: #fff;
+    }
+    .ann-info .ann-icon    { background: #3B82F6; }
+    .ann-warning .ann-icon { background: #F59E0B; }
+    .ann-success .ann-icon { background: #22C55E; }
+    .ann-body { flex: 1; min-width: 0; }
+    .ann-title { font-weight: 700; margin-bottom: 2px; }
+    .ann-text { word-break: break-word; }
+    .ann-close {
+      flex: 0 0 auto; border: none; background: none; cursor: pointer;
+      font-size: 15px; line-height: 1; padding: 3px 5px; opacity: .5;
+      color: inherit; border-radius: 5px; transition: .15s;
+    }
+    .ann-close:hover { opacity: 1; background: rgba(0,0,0,.07); }
+</style>
+<link rel="stylesheet" href="/sparkle.css">
+</head>
+<body class="sparkle-bg">
+  <div class="sparkle-cursor-dot" aria-hidden="true"></div>
+
+<div id="ann-banner-host"></div>
+<script>
+(function () {
+  var KEY = "ankicraft_ann_dismissed";
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function dismissed() {
+    try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); }
+    catch (e) { return new Set(); }
+  }
+  function dismiss(id) {
+    var s = dismissed(); s.add(id);
+    try { localStorage.setItem(KEY, JSON.stringify(Array.prototype.slice.call(s, -100))); } catch (e) {}
+  }
+  function load() {
+    var host = document.getElementById("ann-banner-host");
+    if (!host) return;
+    fetch("/api/announcements").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var items = ((d && d.announcements) || []).filter(function (a) { return !dismissed().has(a.id); });
+      if (!items.length) { host.innerHTML = ""; return; }
+      host.innerHTML = items.map(function (a) {
+        return '<div class="ann-banner ann-' + (a.level || "info") + '" data-ann-id="' + a.id + '">'
+          + '<span class="ann-icon">' + (a.level === "warning" ? "!" : (a.level === "success" ? "\u2605" : "i")) + '</span>'
+          + '<div class="ann-body">'
+          + (a.title ? '<div class="ann-title">' + esc(a.title) + '</div>' : '')
+          + '<div class="ann-text">' + esc(a.content) + '</div></div>'
+          + '<button class="ann-close" aria-label="\u5173\u95ed">\u2715</button></div>';
+      }).join("");
+      host.querySelectorAll(".ann-close").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var box = b.closest(".ann-banner"), id = Number(box.dataset.annId);
+          box.classList.add("ann-hide");
+          setTimeout(function () { box.remove(); }, 220);
+          dismiss(id);
+        });
+      });
+    }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
+  else load();
+  setInterval(load, 60000);
+})();
+</script>
+
+  <header class="topbar sparkle-glass">
+    <div class="brand">
+      <img src="/logo-wordmark.svg" alt="LC Learning 兰彻同学学习站" class="brand-wordmark">
+      <div>
+        <div class="name">兰彻同学</div>
+        <div class="sub">Rancho · 独立开发者</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item" href="#about">关于我</a>
+      <a class="nav-item" href="#links">找到我</a>
+      <div class="dropdown" id="product-dropdown">
+        <button class="nav-item" id="dropdown-toggle">
+          产品 <span style="font-size:10px">▾</span>
+        </button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" data-product="anki">
+            <span class="dot"></span> Anki 小工坊
+            <span class="tag">记忆卡片</span>
+          </button>
+          <button class="dropdown-item" data-product="templates">
+            <span class="dot" style="background:#2563eb"></span> 模板验货展厅
+            <span class="tag">15套模板</span>
+          </button>
+          <button class="dropdown-item" data-product="more">
+            <span style="width:8px;height:8px;border-radius:50%;background:#D2D6DC"></span> 更多产品
+            <span class="tag">筹备中</span>
+          </button>
+        </div>
+      </div>
+      <!-- [F-04] 门户页必须有登录入口：老用户找的是「登录」，不是「开始做卡片」 -->
+      <a class="nav-item" href="/app?login=1" style="color:#2563eb;font-weight:700">登录</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="avatar-img" src="/avatar.png" alt="兰彻同学" width="108" height="108">
+      <h1>兰彻同学 · Anki 小工坊</h1>
+      <div class="title">{{portal.title}}</div>
+      <p class="bio">
+        {{portal.bio}}
+        手上的项目是 <b>Anki 小工坊</b>——输入文字或 Word，自动生成能直接导入 Anki 的记忆卡片。
+      </p>
+      <div class="tags">
+        <span class="tag red">Anki 重度用户</span>
+        <span class="tag">学习科学</span>
+        <span class="tag">日语 N1</span>
+        <span class="tag">独立开发</span>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="num">1560<small>/1600</small></div>
+        <div class="lbl">SAT（2025.06 官考）</div>
+      </div>
+      <div class="stat">
+        <div class="num">7.5</div>
+        <div class="lbl">雅思</div>
+      </div>
+      <div class="stat">
+        <div class="num">5<small> 个月</small></div>
+        <div class="lbl">从零到日语 N1 测试</div>
+      </div>
+      <div class="stat">
+        <div class="num">1</div>
+        <div class="lbl">个在做的产品</div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h2>关于我</h2>
+      <p class="lead">{{portal.about_lead}}</p>
+      <div class="prose">
+        <p>
+          {{portal.about_p1}}
+        </p>
+        <p>
+          {{portal.about_p2}}
+        </p>
+        <p>
+          {{portal.about_p3}}
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{{portal.principles_title}}</h2>
+      <p class="lead">{{portal.principles_lead}}</p>
+      <div class="cards">
+        <div class="card">
+          <div class="src">{{portal.prin1_src}}</div>
+          <h3>{{portal.prin1_title}}</h3>
+          <p>{{portal.prin1_desc}}</p>
+        </div>
+        <div class="card">
+          <div class="src">{{portal.prin2_src}}</div>
+          <h3>{{portal.prin2_title}}</h3>
+          <p>{{portal.prin2_desc}}</p>
+        </div>
+        <div class="card">
+          <div class="src">{{portal.prin3_src}}</div>
+          <h3>{{portal.prin3_title}}</h3>
+          <p>{{portal.prin3_desc}}</p>
+        </div>
+        <div class="card">
+          <div class="src">{{portal.prin4_src}}</div>
+          <h3>{{portal.prin4_title}}</h3>
+          <p>{{portal.prin4_desc}}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>我的产品与开源工具</h2>
+      <p class="lead">围绕 Anki 制卡、排版模板与桌面插件做的一套工具链，导出的文件全部遵循 Anki 标准格式，数据留在你本地。</p>
+      <div class="product-grid">
+        <a class="product-card" href="/intro">
+          <div class="icon" style="background:#fef2f2">🃏</div>
+          <h3>Anki 小工坊 · AI 自动化制卡平台</h3>
+          <p>输入文字或 Word 文档，AI 自动切片提炼核心知识点、套用高颜值排版模板并内置权威词典，一键导出 .apkg 导入手机与电脑 Anki。免去复杂插件配置，专为考研、医学、法考与外语背诵设计。</p>
+          <div class="go">查看功能介绍与 44 秒视频演示 →</div>
+        </a>
+        <a class="product-card" href="/templates">
+          <div class="icon" style="background:#eff6ff">🎨</div>
+          <h3>15 套 Anki 卡片模板展厅与一键安装插件</h3>
+          <p>涵盖现代简约、学术雅致、医考分层折叠、康奈尔双栏及 4 种免插件内联互动题型（选择/填空/排序/配对）。支持在线实机翻转预览，也可通过 Anki 官方插件号 905039649 一键装入本地客户端。</p>
+          <div class="go">免登录预览 15 套模板效果 →</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="links">
+      <h2>找到我</h2>
+      <p class="lead">B 站有我的主页。想支持我，可以直接购买积分。</p>
+      <div class="links">
+        <a class="link-card" href="https://space.bilibili.com/3546729284634796" target="_blank" rel="noopener noreferrer">
+          <span class="link-ico">B</span>
+          <span class="link-txt">
+            <b>哔哩哔哩</b>
+            <i>我的 B 站主页</i>
+          </span>
+        </a>
+        <a class="link-card hl" href="/app?pricing=1">
+          <span class="link-ico">¥</span>
+          <span class="link-txt">
+            <b>购买积分 · 支持我</b>
+            <i>¥9.9 积分包 / ¥25 会员订阅（1–12 个月）</i>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="flinks">
+      <a href="/intro">产品介绍</a>
+      <a href="/templates">模板展厅</a>
+      <a href="/app">开始做卡片</a>
+      <a href="/learn">Anki 教程</a>
+      <a href="/compare">工具对比</a>
+      <a href="/use">使用场景</a>
+      <a href="/collections">Anki 卡包专题</a>
+      <a href="/faq">常见问题</a>
+      <a href="/blog">山长文集（公益博客）</a>
+      <a href="https://space.bilibili.com/3546729284634796" target="_blank" rel="noopener noreferrer">B 站</a>
+    </div>
+    © 2026 兰彻同学 · LC Learning · 用心做学习工具
+  </footer>
+
+  <script>
+    document.getElementById("dropdown-toggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("product-dropdown").classList.toggle("open");
+    });
+    document.addEventListener("click", () => {
+      document.getElementById("product-dropdown").classList.remove("open");
+    });
+    document.querySelectorAll("[data-product='anki']").forEach(el => {
+      el.addEventListener("click", () => { window.location.href = "/intro"; });
+    });
+    document.querySelectorAll("[data-product='templates']").forEach(el => {
+      el.addEventListener("click", () => { window.location.href = "/templates"; });
+    });
+    // 锚点滚动加一点偏移，别被 sticky 顶栏盖住
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener("click", (e) => {
+        const t = document.querySelector(a.getAttribute("href"));
+        if (!t) return;
+        e.preventDefault();
+        const y = t.getBoundingClientRect().top + window.pageYOffset - 72;
+        window.scrollTo({ top: y, behavior: "smooth" });
+      });
+    });
+  </script>
+  <script src="/sparkle.js"></script>
+</body>
+</html>

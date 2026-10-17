@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT 数学模考 · 测试结果</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    background: #000;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 平板横屏容器 */
+  .tablet {
+    width: 1024px;
+    height: 768px;
+    background: #f4f6fa;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* 顶部标题区（学院风深蓝） */
+  .header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 128px;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 26px 40px 0;
+    z-index: 3;
+  }
+  .header .eyebrow {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .header .title {
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 8px;
+    line-height: 1.2;
+  }
+  .header .meta {
+    position: absolute;
+    right: 40px;
+    top: 26px;
+    text-align: right;
+    font-size: 13px;
+    opacity: 0.9;
+    line-height: 1.8;
+  }
+
+  /* 统计卡片区 */
+  .cards {
+    position: absolute;
+    top: 128px; left: 0; right: 0;
+    height: 108px;
+    display: flex;
+    gap: 16px;
+    padding: 16px 40px;
+    background: #f4f6fa;
+    z-index: 3;
+  }
+  .card {
+    flex: 1;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(16, 42, 102, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .card .val {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+  .card .lbl {
+    font-size: 12px;
+    color: #8a94a6;
+    margin-top: 4px;
+  }
+
+  /* 列表标题行 */
+  .listhead {
+    position: absolute;
+    top: 236px; left: 0; right: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    font-size: 12px;
+    color: #8a94a6;
+    border-bottom: 1px solid #e5e9f0;
+    z-index: 3;
+    background: #f4f6fa;
+  }
+  .listhead .c-rank { width: 56px; text-align: center; }
+  .listhead .c-name { flex: 1; padding-left: 12px; }
+  .listhead .c-mod { width: 120px; text-align: right; }
+  .listhead .c-corr { width: 120px; text-align: right; }
+  .listhead .c-score { width: 90px; text-align: right; }
+
+  /* 列表滚动区 */
+  .list {
+    position: absolute;
+    top: 276px; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+  .list-inner {
+    position: relative;
+    will-change: transform;
+  }
+
+  .row {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    background: #fff;
+    border-bottom: 1px solid #eef1f6;
+  }
+  .c-rank {
+    width: 56px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #33415c;
+  }
+  .c-rank.top1 { color: #f5a623; font-size: 17px; }
+  .c-rank.top2 { color: #9aa6bd; font-size: 17px; }
+  .c-rank.top3 { color: #c98a5b; font-size: 17px; }
+  .c-name {
+    flex: 1;
+    padding-left: 12px;
+    font-size: 15px;
+    color: #2b3648;
+  }
+  .c-mod {
+    width: 120px;
+    text-align: right;
+    font-size: 13px;
+    color: #5b6b85;
+  }
+  .c-corr {
+    width: 120px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e3a8a;
+  }
+  .c-score {
+    width: 90px;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  /* 主角行高亮 */
+  .row.highlight {
+    box-shadow: inset 0 0 0 2px #e8590c;
+    background: #fff8f2;
+  }
+  .row.highlight .c-score,
+  .row.highlight .c-corr { color: #e8590c; }
+
+  @keyframes pulse {
+    0%   { box-shadow: inset 0 0 0 2px #e8590c, 0 0 0 0 rgba(232, 89, 12, 0.45); }
+    100% { box-shadow: inset 0 0 0 2px #e8590c, 0 0 0 14px rgba(232, 89, 12, 0); }
+  }
+  .row.pulse { animation: pulse 0.4s ease-out 1; }
+
+  /* 点击重播小字 */
+  .hint {
+    position: absolute;
+    right: 20px;
+    bottom: 12px;
+    font-size: 11px;
+    color: #9aa3b2;
+    z-index: 4;
+  }
+</style>
+<link rel="stylesheet" href="/sparkle.css">
+</head>
+<body>
+<div class="tablet" id="tablet">
+  <div class="header">
+    <div class="eyebrow">SAT MATH · MOCK EXAM</div>
+    <div class="title">SAT 数学模考 · 测试结果</div>
+    <div class="meta">
+      测试日期：2024-08-15<br>
+      总题数：58 题 · 满分 800
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="val">686</div><div class="lbl">平均分</div></div>
+    <div class="card"><div class="val">790</div><div class="lbl">最高分</div></div>
+    <div class="card"><div class="val">4</div><div class="lbl">满分人数</div></div>
+    <div class="card"><div class="val">82%</div><div class="lbl">正确率</div></div>
+  </div>
+
+  <div class="listhead">
+    <div class="c-rank">名次</div>
+    <div class="c-name">姓名</div>
+    <div class="c-mod">代数正确率</div>
+    <div class="c-corr">总分正确率</div>
+    <div class="c-score">得分</div>
+  </div>
+
+  <div class="list" id="list">
+    <div class="list-inner" id="listInner"></div>
+  </div>
+
+  <div class="hint" id="hint">点击重播</div>
+</div>
+
+<script>
+/* ============================================================
+   考生成绩数组（按名次排列，方便修改）
+   score: SAT 数学总分（满分 800）
+   alg:   代数模块正确率
+   corr:  总分正确率
+   ============================================================ */
+var PEOPLE = [
+  { name: "张伟", score: 790, alg: 96, corr: 95 },
+  { name: "王芳", score: 780, alg: 94, corr: 93 },
+  { name: "李娜", score: 770, alg: 95, corr: 92 },
+  { name: "刘洋", score: 760, alg: 92, corr: 91 },
+  { name: "陈静", score: 750, alg: 93, corr: 90 },
+  { name: "杨帆", score: 740, alg: 90, corr: 89 },
+  { name: "赵磊", score: 730, alg: 91, corr: 88 },
+  { name: "黄敏", score: 720, alg: 88, corr: 87 },
+  { name: "周杰", score: 710, alg: 89, corr: 86 },
+  { name: "吴倩", score: 700, alg: 87, corr: 85 },
+  { name: "徐强", score: 690, alg: 86, corr: 84 },
+  { name: "孙丽", score: 680, alg: 85, corr: 83 },
+  { name: "马超", score: 670, alg: 84, corr: 82 },
+  { name: "朱琳", score: 660, alg: 83, corr: 81 },
+  { name: "胡军", score: 650, alg: 82, corr: 80 },
+  { name: "郭涛", score: 640, alg: 80, corr: 79 },
+  { name: "何平", score: 630, alg: 79, corr: 78 },
+  { name: "高翔", score: 620, alg: 78, corr: 77 },
+  { name: "林悦", score: 610, alg: 77, corr: 76 },
+  { name: "罗成", score: 600, alg: 75, corr: 75 },
+  { name: "董天沐", score: 430, alg: 48, corr: 44 },
+  { name: "郑爽", score: 410, alg: 45, corr: 42 },
+  { name: "梁雪", score: 400, alg: 43, corr: 40 }
+];
+
+var ROW_H = 60;                 // 每行高度
+var LIST_VIEW_H = 768 - 276;    // 列表可视高度（276 = header 128 + cards 108 + listhead 40）
+var HERO_NAME = "董天沐";        // 主角姓名（刹住高亮的目标行）
+
+// 按姓名自动查找主角行下标
+var HIGHLIGHT_INDEX = -1;
+PEOPLE.forEach(function (p, i) { if (p.name === HERO_NAME) HIGHLIGHT_INDEX = i; });
+if (HIGHLIGHT_INDEX === -1) HIGHLIGHT_INDEX = PEOPLE.length - 1;
+
+var listInner = document.getElementById("listInner");
+var hint = document.getElementById("hint");
+var tablet = document.getElementById("tablet");
+
+// 构建列表
+var rows = [];
+PEOPLE.forEach(function (p, i) {
+  var row = document.createElement("div");
+  row.className = "row";
+  if (i === 0) row.className += " top1";
+  else if (i === 1) row.className += " top2";
+  else if (i === 2) row.className += " top3";
+
+  var rank = document.createElement("div");
+  rank.className = "c-rank";
+  if (i === 0) rank.className += " top1";
+  else if (i === 1) rank.className += " top2";
+  else if (i === 2) rank.className += " top3";
+  rank.textContent = (i + 1);
+
+  var name = document.createElement("div");
+  name.className = "c-name";
+  name.textContent = p.name;
+
+  var alg = document.createElement("div");
+  alg.className = "c-mod";
+  alg.textContent = p.alg + "%";
+
+  var corr = document.createElement("div");
+  corr.className = "c-corr";
+  corr.textContent = p.corr + "%";
+
+  var score = document.createElement("div");
+  score.className = "c-score";
+  score.textContent = p.score;
+
+  row.appendChild(rank);
+  row.appendChild(name);
+  row.appendChild(alg);
+  row.appendChild(corr);
+  row.appendChild(score);
+  listInner.appendChild(row);
+  rows.push(row);
+});
+
+listInner.style.transform = "translateY(0px)";
+
+var animating = false;
+var rafId = null;
+
+function resetState() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  rows.forEach(function (r) { r.classList.remove("highlight", "pulse"); });
+  listInner.style.transform = "translateY(0px)";
+  hint.style.display = "block";
+}
+
+function play() {
+  if (animating) return;
+  animating = true;
+  hint.style.display = "none";
+
+  var targetY = HIGHLIGHT_INDEX * ROW_H + ROW_H - LIST_VIEW_H;
+  targetY = Math.max(0, targetY);
+
+  var PHASE1 = 1500;   // 静止 1.5s
+  var PHASE2 = 600;    // 快甩 0.6s
+  var T0 = null;
+  var settledY = targetY;
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function step(ts) {
+    if (T0 === null) T0 = ts;
+    var el = ts - T0;
+
+    if (el < PHASE1) {
+      listInner.style.transform = "translateY(0px)";
+    } else if (el < PHASE1 + PHASE2) {
+      var t = (el - PHASE1) / PHASE2;
+      var e = easeOutCubic(t);
+      var y = e * targetY;
+      listInner.style.transform = "translateY(" + (-y) + "px)";
+      settledY = y;
+    } else {
+      var after = el - (PHASE1 + PHASE2);
+      if (after < 100) {
+        var jitter = after < 50 ? (after / 50) * 2 : (1 - (after - 50) / 50) * 2;
+        listInner.style.transform = "translateY(" + (-(settledY - jitter)) + "px)";
+      } else {
+        listInner.style.transform = "translateY(" + (-targetY) + "px)";
+        finishAndHighlight();
+        animating = false;
+        return;
+      }
+    }
+    rafId = requestAnimationFrame(step);
+  }
+  rafId = requestAnimationFrame(step);
+}
+
+function finishAndHighlight() {
+  var hero = rows[HIGHLIGHT_INDEX];
+  hero.classList.add("highlight", "pulse");
+  setTimeout(function () { hero.classList.remove("pulse"); }, 400);
+}
+
+tablet.addEventListener("click", function () {
+  if (animating) return;
+  resetState();
+  play();
+});
+
+play();
+</script>
+<script src="/sparkle.js"></script>
+</body>
+</html>

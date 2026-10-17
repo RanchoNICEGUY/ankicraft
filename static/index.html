@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anki 小工坊 · AI 智能制卡与自动化制卡工具 | 一键生成 Anki 记忆卡包与排版模板</title>
+  <meta name="description" content="Anki 小工坊是一款基于 AI 的在线 Anki 自动化制卡平台。支持文本与 Word 文档一键智能提炼核心知识点，自动生成符合艾宾浩斯遗忘曲线的 Anki 卡片与 .apkg 安装包。内置 15 套精雕高颜值排版模板、权威英汉/汉英词典与互动选择/配对题型，无需折腾复杂 Anki 插件，手机与电脑一秒导入即背。">
+  <meta name="keywords" content="Anki, Anki制卡, Anki自动化, Anki插件, Anki卡片制作, Anki卡包, Anki模板, Anki题库, AI制卡, AI Anki, 艾宾浩斯记忆法, 背诵卡片生成器, 考研Anki, 雅思Anki, 托福Anki, 医学Anki, 法考Anki, 英语单词卡, 知识点切片, 记忆卡片生成, flashcards generator, Ankiweb, Ankidroid, AnkiMobile">
+  <meta name="robots" content="index, follow">
+  <!-- 工具页同时挂在 /app（旧路径）与 /AI-Anki（推广路径），canonical 统一指 /AI-Anki，避免两页抢权重 -->
+  <link rel="canonical" href="https://www.lanche.website/AI-Anki">
+  <!-- 社交媒体与分享卡片 (OpenGraph & Twitter Cards) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.lanche.website/AI-Anki">
+  <meta property="og:title" content="Anki 小工坊 · AI 智能制卡与自动化制卡工具">
+  <meta property="og:description" content="文本与文档一键智能转为 Anki 卡片，内置 15 套高颜值模板与权威词典，双击直接导入电脑与手机 Anki。">
+  <meta property="og:image" content="https://www.lanche.website/apple-touch-icon.png">
+  <meta property="og:site_name" content="Anki 小工坊">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Anki 小工坊 · AI 智能制卡与自动化制卡工具">
+  <meta name="twitter:description" content="把繁琐的手工制卡变成一键自动化，生成能直接在 Anki 里背诵的高颜值记忆卡片。">
+  <meta name="twitter:image" content="https://www.lanche.website/apple-touch-icon.png">
+  <!-- 结构化数据 (JSON-LD Schema) 供搜索引擎收录 Rich Snippets -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.lanche.website/AI-Anki#webapp",
+        "name": "Anki 小工坊 (Anki Studio)",
+        "url": "https://www.lanche.website/AI-Anki",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All (Web, Windows, macOS, iOS, Android)",
+        "description": "基于 AI 驱动的自动化 Anki 制卡工具，支持文本与文档快速提炼、精美排版、内置词典与标准 .apkg 卡包导出。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        },
+        "featureList": [
+          "AI 智能知识点切片提炼",
+          "15 套精雕高颜值排版模板",
+          "权威牛津词典与柯林斯词典内联",
+          "支持互动选择题与配对题型",
+          "一键导出标准 .apkg 卡包文件"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.lanche.website/AI-Anki#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "什么是 Anki 自动化制卡？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Anki 自动化制卡是指通过 AI 大模型和自然语言处理技术，将大段文本、课件、笔记或考点自动拆解为符合认知科学最小信息原则的正面问题与背面答案，并自动完成排版与 .apkg 打包，省去手工一张张复制粘贴制作卡片的繁琐过程。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Anki 小工坊与普通的 Anki 插件有什么区别？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "传统的 Anki 插件通常需要安装本地 Python 环境、配置繁杂的 API Key 和复杂的正则表达式，且容易因 Anki 客户端版本升级而失效。Anki 小工坊是纯 Web 在线工具，免安装免配置，直接生成包含美观 CSS 样式的标准 .apkg 文件，直接双击即可导入任何平台的 Anki 客户端。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "导出的 Anki 卡包能在手机或平板上使用吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全可以。导出的 .apkg 安装包符合 Anki 官方标准格式，样式与脚本已完全内联打包，无论在电脑端（Anki Windows/Mac）、iPhone/iPad（AnkiMobile）还是安卓手机（AnkiDroid）上均能完美自适应显示。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="preload" href="/fonts/inter-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ix.css">
+  <link rel="stylesheet" href="sparkle.css">
+</head>
+<body class="sparkle-bg">
+  <!-- 光标跟随光斑（仅桌面 hover 设备显示） -->
+  <div class="sparkle-cursor-dot" aria-hidden="true"></div>
+
+  <!-- 全局通知横幅（管理员发布） -->
+  <div id="ann-banner-host"></div>
+
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar sparkle-glass">
+    <!-- brand 整体可点：点 logo 或名字都回主页（工具页没有导航栏，这是唯一的去处） -->
+    <a class="brand" href="/" title="回主页">
+      <!-- 暗色模式换一张浅色 logo：原图主色是近黑，在深色背景上等于隐形 -->
+      <img src="/logo-wordmark.svg" alt="LC Learning 兰彻同学学习站" class="brand-wordmark theme-light-only">
+      <img src="/logo-wordmark-light.svg" alt="LC Learning 兰彻同学学习站" class="brand-wordmark theme-dark-only">
+      <span class="brand-divider" aria-hidden="true"></span>
+      <div class="brand-text">
+        <div class="brand-name">Anki 小工坊</div>
+        <div class="brand-sub">{{app.brand_sub}}</div>
+      </div>
+    </a>
+
+    <div class="topbar-right">
+      <button class="theme-toggle" id="theme-toggle" title="切换深色/浅色模式">
+        <svg class="icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="tier-chip" id="tier-chip" title="积分可用于生成卡片">
+        <svg class="chip-spark" viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <span class="chip-text"><span id="quota-label">积分: </span><b id="quota-num">100</b></span>
+        <span class="chip-divider"></span>
+        <span class="chip-regen" id="regen-count">重修: 5次</span>
+      </div>
+      <button class="btn-mydecks-top" id="btn-my-decks-top" title="我的卡包库（已保存的词卡都在这里）" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>我的卡包</span>
+      </button>
+      <button class="btn-login" id="btn-login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="login-label">登录 / 注册</span>
+      </button>
+      <button class="btn-pro" id="btn-pro">
+        <span>升级畅学会员</span>
+        <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-redeem" id="btn-redeem" title="输入卡密兑换积分">
+        <span>兑换码</span>
+      </button>
+      <button class="btn-topbar-help" id="topbar-help-btn" title="遇到问题？获取帮助">
+        <span>帮助</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ============ 左侧：高聚合知识控制台 ============ -->
+    <aside class="control-hub">
+      <div class="hub-header">
+        <div class="hub-title-row">
+          <span class="hub-title">怎么导入</span>
+          <div class="input-tabs" id="input-tabs">
+            <button class="input-tab active" data-mode="text">文本解析</button>
+            <button class="input-tab" data-mode="file">文档导入</button>
+            <button class="input-tab" data-mode="retheme">翻新老卡包</button>
+            <button class="input-tab" data-mode="enhance">AI 助记强化</button>
+          </div>
+        </div>
+
+        <!-- 一键试用样本胶囊 -->
+        <div class="sample-pills">
+          <span class="sample-label">试试：</span>
+            <button class="sample-pill" data-sample="kaoyan" title="考研核心必考词">考研必考词</button>
+            <button class="sample-pill" data-sample="medical" title="执业医师病理学高频考点">医学病理</button>
+            <button class="sample-pill" data-sample="law" title="国家法考民法核心规则">法考要件</button>
+            <button class="sample-pill" data-sample="choice" title="互动选择题：生成能直接在 Anki 里点选的卡片">互动选择题</button>
+            <button class="sample-pill" data-sample="match" title="互动配对题：左右两列连线配对">互动配对题</button>
+        </div>
+      </div>
+
+      <!-- 输入视窗 -->
+      <div class="input-stage">
+        <div class="tab-pane" id="pane-text">
+          <div class="textarea-wrap">
+            <textarea id="input-text" placeholder="粘贴需要制成卡片的文本材料（如词汇表、医学/法考讲义、考试考点、课文段落）..."></textarea>
+            <div class="textarea-footer">
+              <div class="char-indicator">
+                <span id="char-count">0</span> 字符
+              </div>
+              <div class="calc-indicator" id="estimate">
+                预计拆解 ~0 张卡 (约消耗 0 积分)
+              </div>
+              <button class="clear-btn" id="clear-btn" title="清空文本" style="display:none">清空</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="pane-file" style="display:none">
+          <div class="dropzone" id="dropzone">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="32" height="32">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>
+              </svg>
+            </div>
+            <div class="drop-title">拖拽文档至此处，或点击浏览</div>
+            <div class="drop-desc">支持 Word (.docx)、PDF、PPT (.pptx)、Excel (.xlsx)、Markdown (.md) 及文本/表格 (.txt/.csv)，最大 15MB</div>
+            <input type="file" id="file-input" accept=".txt,.docx,.pdf,.pptx,.xlsx,.md,.markdown,.csv" hidden>
+          </div>
+          <div class="parsed-file-card" id="parsed-hint" style="display:none">
+            <div class="file-info">
+              <span class="file-name" id="parsed-file-name">document.docx</span>
+              <span class="file-stat" id="parsed-file-stat">已提取 1,280 字</span>
+            </div>
+            <button class="file-remove" id="btn-remove-file">移除</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="pane-retheme" style="display:none">
+          <div class="dropzone" id="retheme-dropzone">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="32" height="32">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="M7 8h10M7 12h10M7 16h6"/>
+              </svg>
+            </div>
+            <div class="drop-title">拖入旧 .apkg 卡包，一键换上新排版</div>
+            <div class="drop-desc">会员专享 · 保留卡片内容，挑一套模板换上新排版</div>
+            <input type="file" id="retheme-file-input" accept=".apkg" hidden>
+          </div>
+          <div class="parsed-file-card" id="retheme-hint" style="display:none;flex-wrap:wrap;gap:8px;">
+            <div class="file-info" style="width:100%;margin-bottom:4px;">
+              <span class="file-name" id="retheme-file-name">deck.apkg</span>
+              <span class="file-stat" id="retheme-file-stat">已识别卡片</span>
+            </div>
+            <div class="retheme-actions" style="width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+              <button class="file-remove" id="btn-retheme-clear">移除</button>
+              <button id="btn-retheme-run" style="background:#e2231a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;">一键换排版</button>
+            </div>
+          </div>
+          <!-- 换肤配置区：解析成功后展开 → 选模板 + 看已识别卡片 -->
+          <div class="retheme-config" id="retheme-config" style="display:none;">
+            <div class="param-header">
+              <span class="param-title">换肤模板</span>
+              <span class="param-hint">挑一套，导出即套用新排版</span>
+            </div>
+            <div class="template-selector" id="retheme-tpl-grid"></div>
+            <div class="param-header" style="margin-top:16px;">
+              <span class="param-title">已识别卡片</span>
+              <span class="param-hint" id="retheme-card-count"></span>
+            </div>
+            <div class="retheme-card-list" id="retheme-card-list"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="pane-enhance" style="display:none">
+          <div class="dropzone" id="enhance-dropzone">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="32" height="32">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </div>
+            <div class="drop-title">拖入 .apkg 卡包，AI 给每张卡配速记口诀</div>
+            <div class="drop-desc">会员专享 · 针对难背的词条自动生成口诀与联想，帮助记得更牢</div>
+            <input type="file" id="enhance-file-input" accept=".apkg" hidden>
+          </div>
+          <div class="parsed-file-card" id="enhance-hint" style="display:none;flex-wrap:wrap;gap:8px;">
+            <div class="file-info" style="width:100%;margin-bottom:4px;">
+              <span class="file-name" id="enhance-file-name">deck.apkg</span>
+              <span class="file-stat" id="enhance-file-stat">已识别卡片</span>
+            </div>
+            <div class="enhance-actions" style="width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+              <button class="file-remove" id="btn-enhance-clear">移除</button>
+              <button id="btn-enhance-run" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;">开始助记强化</button>
+            </div>
+            <div class="enhance-progress" id="enhance-progress" style="display:none;width:100%;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted, #8E8E93);margin-bottom:4px;">
+                <span id="enhance-progress-text">正在提炼口诀...</span>
+                <span id="enhance-progress-pct">0%</span>
+              </div>
+              <div style="width:100%;height:6px;background:rgba(0,0,0,0.06);border-radius:3px;overflow:hidden;">
+                <div id="enhance-progress-fill" style="height:100%;width:0%;background:#2563eb;border-radius:3px;transition:width 0.2s ease;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 参数微矩阵 -->
+      <div class="param-matrix">
+        <!-- 卡片类型 -->
+        <div class="param-section">
+          <div class="param-header">
+            <span class="param-title">卡片类型</span>
+            <span class="param-hint">选择卡片怎么问答</span>
+          </div>
+          <div class="pill-group" id="card-type">
+            <button data-value="qa" class="pill-btn active">
+              <span>问答卡 (Q&amp;A)</span>
+            </button>
+            <button data-value="vocab" class="pill-btn">
+              <span>词汇卡 (Vocab)</span>
+            </button>
+            <button data-value="cloze" class="pill-btn">
+              <span>填空卡 (Cloze)</span>
+            </button>
+            <button data-value="choice" class="pill-btn">
+              <span>选择题 (Choice)</span>
+            </button>
+            <button data-value="typein" class="pill-btn">
+              <span>打字填空</span>
+            </button>
+            <button data-value="order" class="pill-btn">
+              <span>排序题 (Order)</span>
+            </button>
+            <button data-value="match" class="pill-btn">
+              <span>配对题 (Match)</span>
+            </button>
+          </div>
+          <p class="param-note" id="card-type-note" hidden>
+            {{app.ix_note}}
+          </p>
+        </div>
+
+        <!-- 模板选择器 (真实微排版小样) -->
+        <div class="param-section">
+          <div class="param-header">
+            <span class="param-title">排版模板</span>
+            <span class="param-hint">卡片自带排版 · <a href="/templates" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #2563eb);text-decoration:none;font-weight:600;">预览全部模板 ↗</a></span>
+          </div>
+          <div class="template-selector" id="template-grid">
+            <!-- 由 JS 渲染真实精雕小样（按上面的卡片类型过滤） -->
+          </div>
+          <!-- 「已按 X 筛选 · N 套适配模板」，由 renderTemplateGrid 填 -->
+          <p class="param-note tpl-filter-note" id="tpl-filter-note" hidden></p>
+        </div>
+
+        <!-- 密度与细节控制 -->
+        <div class="param-section double-param">
+          <div class="sub-param">
+            <div class="param-header">
+              <span class="param-title">拆解数量</span>
+            </div>
+            <div class="pill-group micro count-group" id="count-mode">
+              <button data-value="less" class="pill-btn">少</button>
+              <button data-value="ai" class="pill-btn active">适中</button>
+              <button data-value="more" class="pill-btn">多</button>
+            </div>
+          </div>
+
+          <div class="sub-param">
+            <div class="param-header">
+              <span class="param-title">内容多少</span>
+              <span class="param-hint">详细含同义词、例句</span>
+            </div>
+            <div class="pill-group micro detail-group" id="detail-mode">
+              <button data-value="brief" class="pill-btn active">精简</button>
+              <button data-value="detailed" class="pill-btn">详细</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 词根词缀拆解（仅词汇卡显示） -->
+        <div class="param-section etymology-section" id="etymology-section" style="display:none">
+          <label class="etymology-toggle">
+            <input type="checkbox" id="etymology-check" autocomplete="off">
+            <span class="etymology-switch" aria-hidden="true"></span>
+            <span class="etymology-label">拆解词根词缀</span>
+          </label>
+          <span class="param-hint">把单词拆成前缀、词根、后缀，更好记（如 telephone = tele 远 + phone 声音）</span>
+        </div>
+
+        <!-- 先预览拆卡方案（可选开关，默认关闭）-->
+        <div class="param-section">
+          <label class="etymology-toggle">
+            <input type="checkbox" id="preview-plan-check" autocomplete="off">
+            <span class="etymology-switch" aria-hidden="true"></span>
+            <span class="etymology-label">生成前先看拆卡方案</span>
+          </label>
+          <span class="param-hint">默认关闭；开启后先生成一份拆卡预览，确认没问题再正式出卡</span>
+        </div>
+
+        <div class="golden-rule-tip" id="detail-hint" style="display:none">
+          <strong>{{app.golden_title}}</strong>：{{app.golden_text}}
+        </div>
+
+        <!-- 给 AI 的专属要求 / 备注指令 -->
+        <div class="param-section instruction-section">
+          <div class="param-header">
+            <span class="param-title">补充要求（可选）</span>
+            <span class="param-hint">比如指定卡片数量、覆盖哪些课时</span>
+          </div>
+          <div class="instruction-input-wrap">
+            <input type="text" id="input-instruction" class="instruction-input"
+                   placeholder="例如：这是100课时清单，严格生成80张卡，禁止偷懒省略"
+                   maxlength="300" autocomplete="off" />
+            <div class="instruction-quick-tags" id="instruction-tags">
+              <button type="button" class="instruction-tag" data-text="这是多课时清单，严格覆盖每个课时，禁止偷懒省略">覆盖所有课时</button>
+              <button type="button" class="instruction-tag" data-text="请严格生成50张卡，禁止偷懒合并">生成 50 张</button>
+              <button type="button" class="instruction-tag" data-text="逐条提炼核心考点，保留关键细节">逐条提炼考点</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主生成按钮 -->
+      <div class="action-footer">
+        <button id="generate-btn" class="generate-main-btn sparkle-btn sparkle-magnetic">
+          <svg class="btn-spark" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          <span class="btn-text">{{app.generate_btn}}</span>
+        </button>
+        <div id="loading" class="loading-state gen-fullscreen-overlay" style="display:none">
+          <div class="gen-fullscreen-modal workflow-modal">
+            <!-- 顶部：状态 -->
+            <div class="pilot-node-wrap">
+              <div class="pilot-node" id="pilot-node">
+                <div class="pilot-pulse-core">
+                  <div class="pilot-orbit-ring"></div>
+                  <div class="pilot-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                  </div>
+                </div>
+                <div class="pilot-node-info">
+                  <div class="pilot-node-badge">
+                    <span class="pilot-live-dot"></span>
+                    <span id="pilot-badge-text">正在分析材料</span>
+                  </div>
+                  <div class="pilot-status-desc" id="pilot-status-desc">正在拆解内容，制定制卡规则...</div>
+                  <div class="pilot-spec-chips" id="pilot-spec-chips" style="display:none">
+                    <span class="spec-chip front" id="spec-chip-front">正面: 制定中</span>
+                    <span class="spec-chip back" id="spec-chip-back">背面: 制定中</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 中部：生成进度 -->
+            <div class="workflow-synapse-area">
+              <div class="synapse-flow-line">
+                <div class="synapse-energy-dot d1"></div>
+                <div class="synapse-energy-dot d2"></div>
+                <div class="synapse-energy-dot d3"></div>
+              </div>
+            </div>
+
+            <!-- 下部：分段生成进度 -->
+            <div class="workers-matrix-container">
+              <div class="workers-matrix-bar">
+                <span class="workers-bar-title">正在生成卡片</span>
+                <span class="workers-bar-badge" id="workers-count-tag">准备中...</span>
+              </div>
+              <div class="workers-grid" id="workers-grid">
+                <!-- 动态渲染各 Worker 节点卡片 -->
+              </div>
+            </div>
+
+            <!-- 底部：全量聚合流式进度条 -->
+            <div class="gen-progress">
+              <div class="gen-progress-head">
+                <span class="loading-step" id="loading-step-text">正在开始...</span>
+                <span class="gen-progress-pct" id="loading-pct">0%</span>
+              </div>
+              <div class="gen-progress-track"
+                   role="progressbar" aria-labelledby="loading-step-text"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                   id="loading-bar">
+                <div class="gen-progress-fill" id="loading-fill"></div>
+              </div>
+              <div class="loading-sub" id="loading-sub">已用 0 秒 · 正在准备中</div>
+            </div>
+
+            <!-- [F-03] 死亡开关：超过 120 秒仍未结束时出现，避免异常时无限转圈只能刷新页面 -->
+            <div class="loading-stuck" id="loading-stuck" style="display:none">
+              <div class="loading-stuck-title">已经等了 2 分钟，似乎有点久</div>
+              <div class="loading-stuck-desc">长材料或模型繁忙时可能需要更久，任务仍在后台运行；也可以强制关闭后重试。</div>
+              <div class="loading-stuck-actions">
+                <button type="button" class="loading-stuck-wait" id="loading-stuck-wait">继续等待</button>
+                <button type="button" class="loading-stuck-abort" id="loading-stuck-abort">强制关闭</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ 右侧：真实卡片工坊与沉浸视窗 ============ -->
+    <section class="card-stage">
+
+      <!-- 空状态：活体精品展示展台 (Live Demo Showcase) -->
+      <div class="showcase-empty-state" id="empty-state">
+        <div class="showcase-badge-row sparkle-reveal">
+          <div class="showcase-badge">
+            <span class="badge-dot"></span>
+            <span>{{app.empty_title}}</span>
+          </div>
+          <button type="button" class="btn-watch-demo" id="btn-watch-demo" title="观看 44 秒操作演示视频">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>观看 44 秒功能演示</span>
+          </button>
+        </div>
+        <h2 class="showcase-heading sparkle-reveal" data-delay="1">{{app.panel_title}}</h2>
+        <p class="showcase-sub sparkle-reveal" data-delay="2">{{app.panel_desc}}</p>
+
+        <!-- 活体演示卡片：内容由 app.js 按当前卡片类型渲染（renderDemoCard） -->
+        <div class="live-demo-card-wrap sparkle-reveal" data-delay="2" id="live-demo-card">
+          <div class="live-card-inner" id="demo-card-inner">
+            <!-- renderDemoCard() 注入：正面 + 背面两个 .live-card-face -->
+          </div>
+        </div>
+        <div class="demo-type-hint" id="demo-type-hint"></div>
+
+        <div class="showcase-features-row sparkle-reveal" data-delay="3">
+          <div class="feat-item sparkle-card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M12 3a9 9 0 1 0 9 9c0-1.2-.8-2.2-2-2.5V8a3 3 0 0 0-3-3h-1.5A3 3 0 0 0 12 3z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="12" cy="8.5" r="1"/><circle cx="16.5" cy="11.5" r="1"/></svg></div>
+            <div class="feat-title">{{app.feat1_title}}</div>
+            <div class="feat-desc">{{app.feat1_desc}}</div>
+          </div>
+          <div class="feat-item sparkle-card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="feat-title">{{app.feat2_title}}</div>
+            <div class="feat-desc">{{app.feat2_desc}}</div>
+          </div>
+          <div class="feat-item sparkle-card">
+            <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></div>
+            <div class="feat-title">{{app.feat3_title}}</div>
+            <div class="feat-desc">{{app.feat3_desc}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片工作台 (生成后显示) -->
+      <div class="workshop-container" id="card-workshop" style="display:none">
+        <div class="workshop-toolbar">
+          <div class="deck-meta-block">
+            <div class="deck-name-wrap">
+              <svg class="icon-edit-deck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <input class="deck-name-input" id="deck-name" value="小工坊_Deck" placeholder="输入卡组名称">
+            </div>
+            <div class="deck-stat-pills">
+              <span class="meta-pill" id="card-count-pill">共 0 张卡</span>
+              <span class="meta-pill" id="study-time-pill">预计耗时 0 分钟</span>
+              <span class="meta-pill quality-ok" id="quality-badge">可直接导入</span>
+            </div>
+          </div>
+
+          <div class="toolbar-controls">
+            <!-- 视图切换器 -->
+            <div class="view-switcher" id="view-switcher">
+              <button class="view-btn active" data-view="stream" title="卡片流列表模式">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>卡片流</span>
+              </button>
+              <button class="view-btn" data-view="study" title="沉浸背诵模式 (点击卡片翻面)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m9 10 6 6M15 10l-6 6"/></svg>
+                <span>沉浸背卡</span>
+              </button>
+            </div>
+
+            <button class="tool-action-btn" id="btn-flip-all" title="一次性翻转全部卡片">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>
+              <span>全部翻转</span>
+            </button>
+            <button class="tool-action-btn" id="btn-poster" title="生成今日学习打卡海报（可分享到朋友圈/小红书）">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20"/></svg>
+              <span>打卡海报</span>
+            </button>
+            <button class="tool-action-btn" id="btn-save-deck" title="保存到我的卡包库（登录后可用）">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+              <span>保存卡包</span>
+            </button>
+            <button class="tool-action-btn" id="btn-my-decks" title="我的卡包库">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>我的卡包</span>
+            </button>
+            <button class="tool-action-btn primary" id="export-btn" title="打包导出为标准 .apkg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3v12M8 11l4 4 4-4M4 21h16"/></svg>
+              <span>导出 .apkg</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 视图 1：卡片流模式 (List Stream) -->
+        <div class="view-pane stream-pane active" id="pane-stream">
+          <div class="card-grid" id="card-list"></div>
+        </div>
+
+        <!-- 视图 2：沉浸背卡模式 (Study Stage) -->
+        <div class="view-pane study-pane" id="pane-study" style="display:none">
+          <div class="study-stage-wrap">
+            <div class="study-toolbar">
+              <span class="study-toolbar-hint">沉浸背卡</span>
+              <button class="study-fullscreen-btn" id="study-fullscreen-btn" title="全屏沉浸背诵（再次点击或按 Esc 退出）">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm14 0h2v6h-6v-2h4v-4z"/></svg>
+                <span>全屏</span>
+              </button>
+            </div>
+            <div class="study-progress-bar">
+              <div class="study-progress-fill" id="study-progress-fill" style="width: 10%;"></div>
+            </div>
+            <div class="study-counter" id="study-counter">卡片 1 / 10</div>
+
+            <div class="study-card-viewport">
+              <div class="study-card-inner" id="study-card-inner">
+                <div class="study-card-face front" id="study-front-content"></div>
+                <div class="study-card-face back" id="study-back-content"></div>
+              </div>
+            </div>
+
+            <div class="study-keyboard-guide">
+              <span>点击卡片翻面</span>
+              <span>·</span>
+              <span>按 <kbd>←</kbd> <kbd>→</kbd> 切卡</span>
+              <span>·</span>
+              <span>按 <kbd>1</kbd> ~ <kbd>4</kbd> 标记掌握度</span>
+            </div>
+
+            <div class="anki-grading-bar">
+              <button class="grade-btn again" data-grade="1"><span class="k-hint">1</span> 重来 (1分)</button>
+              <button class="grade-btn hard" data-grade="2"><span class="k-hint">2</span> 困难 (10分)</button>
+              <button class="grade-btn good" data-grade="3"><span class="k-hint">3</span> 良好 (1天)</button>
+              <button class="grade-btn easy" data-grade="4"><span class="k-hint">4</span> 简单 (4天)</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 推广位 ============
+       服务端在这里注入 3 个联盟位（数据源 app/promos.py，与 /blog 共用同一份）。
+       为什么放在页脚**上方**而不是首屏：这是工具页，第一眼的转化目标是
+       「粘贴材料 → 生成卡片」，首屏塞推广会挡掉主流程。
+       为什么用注释占位而不是写死 HTML：链接/文案要能一处改、两页同步。
+       会员（VIP）由 app.js 隐藏，与博客的「开通会员去广告」是同一份权益。 -->
+  <!--PROMO_STRIP-->
+
+  <!-- ============ 页脚 ============
+       工具页没有导航栏，顶栏也塞不下更多入口，所以「去主页 / 找作者 / 联系」
+       都放在这里。用户往下翻到底就能看到。 -->
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="/logo-wordmark.svg" alt="LC Learning 兰彻同学学习站" class="foot-mark theme-light-only">
+        <img src="/logo-wordmark-light.svg" alt="LC Learning 兰彻同学学习站" class="foot-mark theme-dark-only">
+        <p class="foot-tag">把材料变成能背的卡片</p>
+      </div>
+
+      <nav class="foot-nav" aria-label="页脚导航">
+        <div class="foot-col">
+          <h4>站点</h4>
+          <a href="/">主页</a>
+          <a href="/templates">模板展厅</a>
+          <a href="/intro">产品介绍</a>
+          <a href="/app?pricing=1">购买积分</a>
+          <!-- 两个「回来看」的入口：引导看完一次就被关掉，手册要能随时翻 -->
+          <a href="/guide">用户手册</a>
+          <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer" title="前往 Anki 官网免费下载官方客户端">Anki 官网下载</a>
+          <button type="button" class="foot-link-btn" id="foot-restart-guide">再看一遍引导</button>
+        </div>
+        <div class="foot-col">
+          <h4>Anki 学习资源</h4>
+          <!-- 内容簇入口：教程/对比/场景/卡包/问答。
+               放在页脚是为了把工具页的权重导向这些「答案型」页面——
+               搜索引擎靠它们判断本站与 Anki 这个主题的关联度。 -->
+          <a href="/learn">Anki 教程</a>
+          <a href="/compare">工具对比</a>
+          <a href="/use">使用场景</a>
+          <a href="/collections">Anki 卡包专题</a>
+          <a href="/faq">常见问题</a>
+          <!-- 公益文集：给 2175 篇博文一个来自首页的内链入口 -->
+          <a href="/blog">山长文集（公益博客）</a>
+        </div>
+        <div class="foot-col">
+          <h4>作者</h4>
+          <a href="https://space.bilibili.com/3546729284634796" target="_blank" rel="noopener noreferrer">B 站</a>
+        </div>
+        <div class="foot-col">
+          <h4>联系</h4>
+          <button type="button" class="foot-link-btn" data-open-wecom>微信扫码找我</button>
+          <a href="mailto:support@lanche.website">support@lanche.website</a>
+          <span class="foot-note">一般 1 个工作日内回复</span>
+        </div>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 兰彻同学 · LC Learning</span>
+      <span>Anki 是 Ankitects 的商标，本站与其官方无隶属关系；导出的 .apkg 为 Anki 标准格式，导入后永久可用</span>
+    </div>
+  </footer>
+
+  <!-- ============ 登录 / 注册 / 忘记密码 弹窗 ============
+       三个视图共用一个弹窗，靠 #login-tabs 与链接互相切换：
+         登录 —— 邮箱 + 密码（只有密码，最常走的路径）
+         注册 —— 邮箱 + 自设密码 + 图形验证码 → 邮箱验证码
+         重置 —— 邮箱 + 图形验证码 → 邮箱验证码 + 新密码
+       为什么注册要图形验证码、登录不要：注册会真实发信（花钱、可被刷），
+       登录只是校验凭据。把验证码放在**发信之前**，机器人就拿不到邮件配额。
+       为什么登录不保留「验证码登录」页签：那条路每次都要等邮件，实测
+       一半人卡在收件箱里；忘记密码的人走「忘记密码 → 重置」，比原路更清楚。 -->
+  <div class="modal-overlay" id="login-modal" style="display:none">
+    <div class="modal-box login-modal-box">
+      <div class="modal-close-icon" id="login-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker" id="login-kicker">登录 / 注册</div>
+        <h3 id="login-title">登录 Anki 小工坊</h3>
+        <p id="login-subdesc">用邮箱和密码登录</p>
+      </div>
+
+      <!-- 页签：登录 / 注册（重置密码视图会临时隐藏整条页签） -->
+      <div class="login-tabs" id="login-tabs">
+        <button type="button" class="login-tab active" id="tab-login">登录</button>
+        <button type="button" class="login-tab" id="tab-register">注册</button>
+      </div>
+
+      <!-- ================= 视图 1：登录 ================= -->
+      <div class="login-form" id="view-login">
+        <div class="login-field">
+          <label for="login-pwd-email">邮箱</label>
+          <input type="email" id="login-pwd-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <div class="login-field">
+          <div class="login-field-header">
+            <label for="login-pwd-input">密码</label>
+            <a href="javascript:void(0)" class="login-forgot-link" id="btn-forgot-pwd">忘记密码？</a>
+          </div>
+          <div class="pwd-input-wrap">
+            <input type="password" id="login-pwd-input" placeholder="输入密码" autocomplete="current-password">
+            <button type="button" class="pwd-toggle-btn" id="btn-toggle-pwd" title="显示/隐藏密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="login-pwd-error" style="display:none"></div>
+        <button class="primary-btn login-submit" id="btn-login-pwd-submit">登 录</button>
+        <div class="login-form-foot text-center">
+          <span class="text-muted">还没有账号？</span>
+          <a href="javascript:void(0)" class="link-switch-tab" id="link-to-register">免费注册</a>
+        </div>
+      </div>
+
+      <!-- ================= 视图 2：注册 ================= -->
+      <div class="login-form" id="view-register" style="display:none">
+        <div class="login-field">
+          <label for="reg-email">邮箱</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <div class="login-field">
+          <label for="reg-pwd">设置密码 <span class="login-label-sub">6-64 位，以后用它登录</span></label>
+          <div class="pwd-input-wrap">
+            <input type="password" id="reg-pwd" placeholder="至少 6 位" autocomplete="new-password">
+            <button type="button" class="pwd-toggle-btn" id="btn-toggle-reg-pwd" title="显示/隐藏密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label for="reg-invite">邀请码 <span class="login-label-sub">选填，填了双方都能拿积分</span></label>
+          <input type="text" id="reg-invite" placeholder="选填" maxlength="32" autocomplete="off">
+        </div>
+
+        <!-- 图形验证码：点图片换一张。放在「发送邮件」之前，挡住脚本刷邮件 -->
+        <div class="login-field" id="reg-captcha-field">
+          <label>人机验证 <span class="login-label-sub">输入图中的字符（不区分大小写）</span></label>
+          <div class="captcha-row">
+            <div class="captcha-img" id="reg-captcha-img" title="看不清？点击换一张"></div>
+            <button type="button" class="captcha-refresh" id="reg-captcha-refresh" title="换一张">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+          </div>
+          <input type="text" id="reg-captcha-answer" placeholder="输入图中字符" maxlength="4" autocomplete="off">
+        </div>
+
+        <div class="login-field" id="reg-code-field" style="display:none">
+          <label for="reg-code">邮箱验证码 <span class="login-label-sub" id="reg-code-hint"></span></label>
+          <div class="code-row">
+            <input type="text" id="reg-code" placeholder="6 位数字验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+            <button type="button" class="ghost-btn" id="btn-resend-reg-code">重新发送</button>
+          </div>
+        </div>
+
+        <div class="login-error" id="reg-error" style="display:none"></div>
+        <button class="primary-btn login-submit" id="btn-register-submit">发送邮箱验证码</button>
+        <div class="login-form-foot text-center">
+          <span class="text-muted">已经注册过？</span>
+          <a href="javascript:void(0)" class="link-switch-tab" id="link-to-login">去登录</a>
+        </div>
+      </div>
+
+      <!-- ================= 视图 3：忘记密码（重置） ================= -->
+      <div class="login-form" id="view-reset" style="display:none">
+        <div class="login-field">
+          <label for="reset-email">注册时用的邮箱</label>
+          <input type="email" id="reset-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <div class="login-field" id="reset-captcha-field">
+          <label>人机验证 <span class="login-label-sub">输入图中的字符（不区分大小写）</span></label>
+          <div class="captcha-row">
+            <div class="captcha-img" id="reset-captcha-img" title="看不清？点击换一张"></div>
+            <button type="button" class="captcha-refresh" id="reset-captcha-refresh" title="换一张">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+          </div>
+          <input type="text" id="reset-captcha-answer" placeholder="输入图中字符" maxlength="4" autocomplete="off">
+        </div>
+
+        <div class="login-field" id="reset-code-field" style="display:none">
+          <label for="reset-code">邮箱验证码 <span class="login-label-sub" id="reset-code-hint"></span></label>
+          <div class="code-row">
+            <input type="text" id="reset-code" placeholder="6 位数字验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+            <button type="button" class="ghost-btn" id="btn-resend-reset-code">重新发送</button>
+          </div>
+        </div>
+
+        <div class="login-field" id="reset-newpwd-field" style="display:none">
+          <label for="reset-newpwd">新密码 <span class="login-label-sub">6-64 位</span></label>
+          <div class="pwd-input-wrap">
+            <input type="password" id="reset-newpwd" placeholder="设置一个新密码" autocomplete="new-password">
+            <button type="button" class="pwd-toggle-btn" id="btn-toggle-reset-pwd" title="显示/隐藏密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="reset-error" style="display:none"></div>
+        <button class="primary-btn login-submit" id="btn-reset-submit">发送重置验证码</button>
+        <div class="login-form-foot text-center">
+          <a href="javascript:void(0)" class="link-switch-tab" id="link-back-login">← 返回登录</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 设置 / 修改密码弹窗 ============ -->
+  <div class="modal-overlay" id="set-pwd-modal" style="display:none">
+    <div class="modal-box set-pwd-modal-box">
+      <div class="modal-close-icon" id="set-pwd-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">设置密码</div>
+        <h3 id="set-pwd-title">设置登录密码</h3>
+        <p id="set-pwd-desc">设置密码后，下次直接用密码登录</p>
+      </div>
+
+      <div class="login-form">
+        <div class="login-field" id="old-pwd-field" style="display:none">
+          <label for="old-pwd-input">原密码</label>
+          <div class="pwd-input-wrap">
+            <input type="password" id="old-pwd-input" placeholder="输入当前使用的原密码" autocomplete="current-password">
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label for="new-pwd-input">新密码 <span class="login-label-sub">至少 6 位</span></label>
+          <div class="pwd-input-wrap">
+            <input type="password" id="new-pwd-input" placeholder="输入新密码（6-64位）" autocomplete="new-password">
+            <button type="button" class="pwd-toggle-btn" id="btn-toggle-new-pwd" title="显示/隐藏密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label for="confirm-pwd-input">确认新密码</label>
+          <div class="pwd-input-wrap">
+            <input type="password" id="confirm-pwd-input" placeholder="再次输入新密码" autocomplete="new-password">
+          </div>
+        </div>
+
+        <div class="login-error" id="set-pwd-error" style="display:none"></div>
+        <button class="primary-btn login-submit" id="btn-set-pwd-submit">确认保存密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 定价与会员升级弹窗 ============ -->
+  <div class="modal-overlay" id="pricing-modal" style="display:none">
+    <div class="modal-box pricing-modal-box">
+      <div class="modal-close-icon" id="pricing-modal-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">会员</div>
+        <h3>选择方案</h3>
+        <p>1 积分 = 1 张卡 · 积分长期有效 · 不满意可重修</p>
+      </div>
+
+      <div class="pricing-cards-grid">
+        <!-- 免费层 -->
+        <div class="pricing-card current">
+          <div class="pricing-badge">当前体验中</div>
+          <div class="pricing-tier-name">免费试用层</div>
+          <div class="pricing-price">¥0</div>
+          <div class="pricing-caption">注册即用，先试再买</div>
+          <ul class="pricing-feat-list">
+            <li><span class="check">✓</span> 赠送 100 积分（约 100 张卡）</li>
+            <li><span class="check">✓</span> 5 次不满意免费重修</li>
+            <li><span class="check">✓</span> 基础模板免费套用</li>
+            <li><span class="check">✓</span> 导出 Anki 标准 .apkg</li>
+          </ul>
+          <button class="pricing-btn current-btn" disabled>当前方案</button>
+        </div>
+
+        <!-- 卡券包 -->
+        <div class="pricing-card">
+          <div class="pricing-tier-name">考研/考证卡券包</div>
+          <div class="pricing-price">¥9.9 <span class="period">/ 1000 积分</span></div>
+          <div class="pricing-caption">一次性购买 · 不含会员</div>
+          <ul class="pricing-feat-list">
+            <li><span class="check">✓</span> 1000 积分（约 1,000 张卡）</li>
+            <li><span class="check">✓</span> 积分长期有效，随用随扣</li>
+            <li><span class="check">✓</span> 支持长篇教材、课件 Word 导入</li>
+          </ul>
+          <button class="pricing-btn highlight-btn" data-action="buy-coupon">获取卡券</button>
+        </div>
+
+        <!-- 畅学订阅 -->
+        <div class="pricing-card featured">
+          <div class="pricing-badge hot">可自选 1–12 个月</div>
+          <div class="pricing-tier-name">畅学会员订阅</div>
+          <div class="pricing-price">¥25 <span class="period">/ 月</span></div>
+          <div class="pricing-caption">大量制卡首选 · 含会员身份</div>
+          <ul class="pricing-feat-list">
+            <li><span class="check">✓</span> <b>10,000 积分 / 月</b>（买几个月发几个月，原积分直接叠加）</li>
+            <li><span class="check">✓</span> <b>⚡ 优先出卡</b>：高峰期先处理你的任务</li>
+            <li><span class="check">✓</span> <b>积分长期有效不过期</b>，会员到期积分照样用</li>
+            <li><span class="check">✓</span> 解锁全部互动题型（选择、配对、排序、填空）</li>
+            <li><span class="check">✓</span> <b>🛠️ 老卡包翻新</b>：上传已有 Anki 卡组，重新排版</li>
+            <li><span class="check">✓</span> <b>🧠 难背助记</b>：对易忘考点生成口诀和联想</li>
+            <li><span class="check">✓</span> <b>🚫 全站去广告</b>：会员登录后，工具页和「山长文集」博客都不显示推广位</li>
+          </ul>
+          <button class="pricing-btn featured-btn" data-action="buy-subscribe">立即开通订阅</button>
+        </div>
+      </div>
+
+      <div class="pricing-footer-note">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="12" height="12" style="vertical-align:-1px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> 微信 / 支付宝即时结算</span>
+        <span>·</span>
+        <span>成本合规，专注卡片品质</span>
+        <span>·</span>
+        <span>作者原厂技术支持</span>
+      </div>
+
+      <!-- ============ 购买前必读（可展开） ============ -->
+      <div class="pricing-faq" id="pricing-faq">
+
+        <details class="faq-item" open>
+          <summary>
+            <span class="faq-q">付款为什么要多一步「填订单号」？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p>我们通过第三方平台「面包多」收款。面包多目前没有开放自动回传接口，
+              所以需要你在付款完成后，把页面上的<b>订单号</b>复制回来填一次，
+              我们才能确认这笔付款属于你、把积分充进你的账号。</p>
+            <p class="faq-strong">全程只需要填这一次，粘贴后 1-2 秒积分立即到账。</p>
+            <p class="faq-note">这不是多收费或多注册，只是把钱和账号关联起来。如果遗漏了，
+              登录后打开「充值记录」也能随时补填。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">到账速度有多快？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p class="faq-strong">粘贴订单号后 1-2 秒，积分立即到账。</p>
+            <p>系统会实时向面包多核验该笔订单，核验通过即刻入账，无需人工审核、无需等待。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">可以退货吗？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p class="faq-strong">可以 7 天内协商退货。</p>
+            <p>购买后 7 天内，只要积分<b>尚未使用</b>，均可联系我们协商全额退款；
+              若积分已部分使用，则按<b>剩余未使用的积分比例</b>退款，已消耗部分不予退还。</p>
+            <p class="faq-note">退款申请请通过下方联系方式联系我们，一般 1 个工作日内回复处理。
+              退款完成后，对应的积分会同步从账号中扣除。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">积分怎么发放？买多月怎么算？会过期吗？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p><b>积分按月计算并发放，原账户积分全额叠加，长期有效不过期！</b></p>
+            <p>· <b>按月累计发放</b>：订阅单价为 ¥25/月（每月 10,000 积分）。在购买页面选择购买几个月，系统就按月数成倍发放积分。例如：<b>一次购买 3 个月，立即到账 30,000 积分</b>；</p>
+            <p>· <b>积分直接叠加</b>：你账户原本剩余的积分不会被清空或覆盖，新积分直接累加在原积分上；即使会员到期，<b>未用完的积分依然保留且永久有效</b>；</p>
+            <p>· <b>会员时长顺延</b>：已有有效期的用户再次续费，到期日会自动接着原有时间往后顺延，不会被覆盖。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">畅学会员（VIP）有哪些专属特权？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p class="faq-strong">VIP 会员不仅拥有大体量积分，更享有专属特权与后续高级功能：</p>
+            <p>1. <b>⚡ 优先出卡</b>：高峰期先处理你的任务，等得比别人短；</p>
+            <p>2. <b>🎨 全套互动题型</b>：解锁点击、拖拽排序、连线配对、打字填空等题型；</p>
+            <p>3. <b>🛠️ 老卡包翻新</b>：上传已有的 .apkg 卡组，一键换排版、纠错、补词典；</p>
+            <p>4. <b>🧠 难背助记</b>：对特别难背的知识点，生成口诀和联想帮你记；</p>
+            <p class="faq-note">后续的图文、多模态等功能，优先对会员开放。</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">新用户有什么优惠？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p class="faq-strong">新用户注册即送 100 积分（约 100 张卡片），完全免费。</p>
+            <p>可以先不花一分钱，用这 100 积分完整跑一遍流程 —— 粘贴内容、选模板、生成、导出
+              .apkg 导入 Anki，确认效果满意后再决定要不要购买。</p>
+            <p class="faq-note">另外还有邀请奖励：成功邀请朋友注册，双方都能获得额外积分。</p>
+          </div>
+        </details>
+
+        <details class="faq-item" id="faq-contact">
+          <summary>
+            <span class="faq-q">遇到问题怎么联系你们？</span>
+            <span class="faq-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a">
+            <p>付款没到账、想申请退款、或使用中遇到任何问题，都可以直接找我们，
+              一般 <b>1 个工作日内</b>回复。</p>
+
+            <div class="contact-grid">
+              <button class="contact-card" id="btn-show-wecom" data-open-wecom type="button">
+                <span class="contact-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+                    <path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                    <path d="M17 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    <path d="M2.5 19a6.5 6.5 0 0 1 13 0"/>
+                    <path d="M15 19a5 5 0 0 1 6.5-3.2"/>
+                  </svg>
+                </span>
+                <span class="contact-txt">
+                  <b>企业微信</b>
+                  <i>点击查看二维码，扫码添加</i>
+                </span>
+              </button>
+
+              <a class="contact-card" href="mailto:support@lanche.website">
+                <span class="contact-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+                    <rect x="2.5" y="4.5" width="19" height="15" rx="2"/>
+                    <path d="m3 6 9 6 9-6"/>
+                  </svg>
+                </span>
+                <span class="contact-txt">
+                  <b>邮箱</b>
+                  <i>support@lanche.website</i>
+                </span>
+              </a>
+            </div>
+
+            <p class="faq-note">联系时如果能附上<b>付款订单号</b>或注册邮箱，我们能更快帮你查到记录。</p>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 兑换码弹窗 ============ -->
+  <div class="modal-overlay" id="redeem-modal" style="display:none">
+    <div class="modal-box redeem-modal-box">
+      <div class="modal-close-icon" id="redeem-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">兑换</div>
+        <h3>兑换卡密</h3>
+        <p>输入卡密，积分立即到账</p>
+      </div>
+      <div class="redeem-form">
+        <input type="text" id="redeem-key" class="redeem-input"
+               placeholder="如 ANKI-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <div class="redeem-error" id="redeem-error" style="display:none"></div>
+        <button class="primary-btn redeem-submit" id="btn-redeem-submit">立即兑换</button>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="redeem-close" style="flex:1">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 企业微信二维码弹窗 ============ -->
+  <div class="modal-overlay" id="wecom-modal" style="display:none">
+    <div class="modal-box wecom-modal-box">
+      <div class="modal-close-icon" id="wecom-modal-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">联系我</div>
+        <h3>扫码添加企业微信</h3>
+        <p>付款、退款、使用问题，都可以直接找我</p>
+      </div>
+      <div class="wecom-qr-wrap">
+        <img src="/wecom-qr.jpg" alt="企业微信二维码" class="wecom-qr-img" id="wecom-qr-img">
+      </div>
+      <p class="wecom-tip">
+        用<b>微信</b>扫码即可添加，备注「Anki」通过更快。<br>
+        也可以发邮件到 <a href="mailto:support@lanche.website">support@lanche.website</a>
+      </p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="wecom-modal-close" style="flex:1">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 导出引导弹窗 ============ -->
+  <div class="modal-overlay" id="export-modal" style="display:none">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-success-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>.apkg 标准包构建成功</span>
+        </div>
+        <h3>已按 Anki 官方规范完成打包</h3>
+        <p>模板已内置在安装包中，导入后直接显示精美排版，无需手动设置。</p>
+      </div>
+
+      <div class="guide-tabs">
+        <button class="guide-tab active" data-guide="import">1 秒双击导入</button>
+        <button class="guide-tab" data-guide="sync">手机/平板同步</button>
+        <button class="guide-tab" data-guide="license">模板版权合规</button>
+      </div>
+      <div class="guide-content" id="guide-content"></div>
+
+      <!-- 直接发送到 Anki：省掉「下载 → 在 Anki 里找文件 → 导入」两步。
+           需要配合 Anki 插件「Anki 小工坊 · 模板一键安装」（新版自带接收服务）。 -->
+      <!-- 默认隐藏：没装插件时整块不出现，而不是显示一段「没检测到」的错误。
+           探活成功才显示（见 refreshToAnkiVisibility）。 -->
+      <div class="to-anki" id="to-anki-box" style="display:none">
+        <button id="btn-to-anki" class="ghost-btn to-anki-btn">⚡ 直接发送到 Anki（不用下载）</button>
+        <div class="to-anki-hint" id="to-anki-hint"></div>
+        <div class="to-anki-row" id="to-anki-row" style="display:none">
+          <input id="to-anki-code" class="to-anki-input" inputmode="numeric" maxlength="6"
+                 placeholder="6 位配对码">
+          <button id="btn-to-anki-save" class="primary-btn to-anki-save">保存并发送</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-download" class="primary-btn" style="flex:2">立即下载 .apkg 文件</button>
+        <button id="modal-close" class="ghost-btn" style="flex:1">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 拆卡方案确认弹窗（生成前确认环节） ============ -->
+  <div class="modal-overlay" id="plan-modal" style="display:none">
+    <div class="modal-box plan-modal-box">
+      <div class="modal-close-icon" id="plan-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">制卡方案</div>
+        <h3>制卡方案预览</h3>
+        <p>先看样例，确认没问题再生成</p>
+      </div>
+
+      <div class="plan-body">
+        <div class="plan-meta">
+          <span class="plan-meta-item" id="plan-doc-kind">材料：—</span>
+          <span class="plan-meta-item" id="plan-total">计划：— 张</span>
+        </div>
+
+        <div class="plan-section">
+          <div class="plan-section-title">覆盖考点</div>
+          <div class="plan-points" id="plan-points"></div>
+        </div>
+
+        <div class="plan-section">
+          <div class="plan-section-title">样例卡片（正 / 背面）</div>
+          <div class="plan-samples" id="plan-samples"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="plan-confirm" class="primary-btn" style="flex:2">确认，开始生成</button>
+        <button id="plan-skip" class="ghost-btn" style="flex:1">跳过，直接生成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 我的卡包库弹窗 ============ -->
+  <div class="modal-overlay" id="mydecks-modal" style="display:none">
+    <div class="modal-box mydecks-modal-box">
+      <div class="modal-close-icon" id="mydecks-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">我的卡包</div>
+        <h3>我的卡包库</h3>
+        <p id="mydecks-count-hint">已保存 0 / 10 个卡包</p>
+      </div>
+      <div class="mydecks-list" id="mydecks-list"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="mydecks-close" style="flex:1">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 悬浮帮助入口（遇到问题 ❓） ============ -->
+  <div class="help-fab-wrap" id="help-fab-wrap">
+    <div class="help-popover" id="help-popover" style="display:none">
+      <div class="help-popover-head">
+        <span class="help-popover-title">遇到问题？随时找我</span>
+        <button class="help-popover-close" id="help-popover-close" aria-label="关闭帮助菜单">✕</button>
+      </div>
+      <div class="help-menu">
+        <a class="help-menu-item" href="/guide" target="_blank" rel="noopener">
+          <span class="help-item-icon">📖</span>
+          <div class="help-item-text">
+            <strong>使用手册与指引</strong>
+            <small>从粘贴材料到导入 Anki 的全流程指南</small>
+          </div>
+          <span class="help-item-arrow">→</span>
+        </a>
+        <button type="button" class="help-menu-item" id="btn-open-feedback">
+          <span class="help-item-icon">💬</span>
+          <div class="help-item-text">
+            <strong>反馈网站问题</strong>
+            <small>功能报错、卡片格式异常或建议</small>
+          </div>
+          <span class="help-item-arrow">→</span>
+        </button>
+        <button type="button" class="help-menu-item" id="btn-open-wecom-help">
+          <span class="help-item-icon">📱</span>
+          <div class="help-item-text">
+            <strong>联系企业微信</strong>
+            <small>扫码添加作者微信，一对一解答</small>
+          </div>
+          <span class="help-item-arrow">→</span>
+        </button>
+        <button type="button" class="help-menu-item" id="btn-open-video-help">
+          <span class="help-item-icon">🎥</span>
+          <div class="help-item-text">
+            <strong>44秒功能演示视频</strong>
+            <small>快速看懂卡片生成与互动题交互</small>
+          </div>
+          <span class="help-item-arrow">→</span>
+        </button>
+      </div>
+    </div>
+    <button class="help-fab-btn" id="help-fab-btn" title="遇到问题？点击获取帮助">
+      <span class="fab-icon">❓</span>
+      <span class="fab-label">遇到问题</span>
+    </button>
+  </div>
+
+  <!-- ============ 反馈弹窗 ============ -->
+  <div class="modal-overlay" id="feedback-modal" style="display:none">
+    <div class="modal-box feedback-modal-box">
+      <div class="modal-close-icon" id="feedback-close-x">✕</div>
+      <div class="modal-head text-center">
+        <div class="modal-kicker">反馈</div>
+        <h3>反馈问题或建议</h3>
+        <p>每一条反馈都会直接发给作者</p>
+      </div>
+      <div class="feedback-form">
+        <label class="fb-field-label" for="feedback-content">问题或建议描述 <span class="required" style="color:var(--danger, #ef4444)">*</span></label>
+        <textarea id="feedback-content" class="fb-textarea" rows="4" placeholder="请详细描述你遇到的问题（如：哪一步报错、卡片内容异常等），我们会尽快处理..."></textarea>
+
+        <label class="fb-field-label" for="feedback-contact" style="margin-top:12px;">联系方式（微信 / 邮箱 / 手机，选填）</label>
+        <input type="text" id="feedback-contact" class="fb-input" placeholder="留下联系方式，方便我们向你同步排查进展与修复结果">
+
+        <div class="feedback-error" id="feedback-error" style="display:none"></div>
+
+        <div class="modal-actions" style="margin-top:18px;">
+          <button class="primary-btn" id="btn-feedback-submit" style="flex:2">提交反馈</button>
+          <button class="ghost-btn" id="btn-feedback-close" style="flex:1">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 视频演示弹窗 ============ -->
+  <div class="modal-overlay" id="video-modal" style="display:none">
+    <div class="modal-box video-modal-box">
+      <div class="modal-close-icon" id="video-modal-close-x">✕</div>
+      <div class="modal-head">
+        <div class="modal-kicker">功能演示</div>
+        <h3>44 秒了解 Anki 小工坊</h3>
+        <p>输入材料，自动生成卡片，导出就能背</p>
+      </div>
+      <div class="video-container">
+        <video id="intro-video-player" class="demo-video-el" controls preload="metadata" poster="/intro-video-poster.jpg" playsinline>
+          <source src="/intro-video.mp4" type="video/mp4">
+          您的浏览器不支持视频播放，请升级浏览器。
+        </video>
+      </div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="ghost-btn" id="video-modal-close" style="flex:1">关闭演示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 交互题型运行时要在 app.js 之前加载：app.js 渲染完卡片后会调用
+       window.IX.mountAll() 把站内预览变成真能点的卡片。
+       （Anki 端不用这个文件——运行时会被逐字内联进导出的模板里，
+       因为卡组要能离线跑，不可能去请求 lanche.website） -->
+  <script defer src="ix.js"></script>
+  <script defer src="sparkle.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

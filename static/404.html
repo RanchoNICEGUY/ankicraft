@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 · 这一页没有卡片</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* ==========================================================================
+   404 页
+   --------------------------------------------------------------------------
+   设计取向（用户反馈「没有任何设计可言」，参考 CodePen EaYmGV 的 glitch 手法）：
+     1. 整体走编辑感，而不是「系统报错页」：衬线大标题、克制的单一砖红强调色、
+        大量留白、左上角有版式标记。参考独立个人站点，不是 SaaS 模板。
+     2. glitch 只作用在 404 这三个数字上，且**大部分时间是静止的**——
+        靠 steps(1) 让扰动只在极少数关键帧出现。持续闪烁会变成廉价特效，
+        偶发错位才像「信号不稳」，反而更有质感。
+     3. 本页刻意不引用 style.css：404 是兜底路径，最常出现在「资源加载失败」
+        的场景里，此时再依赖外部样式表反而可能一起挂掉。
+   ========================================================================== */
+
+:root {
+  --bg: #fbfaf8;
+  --fg: #16161a;
+  --muted: #77737a;
+  --accent: #b4472b;        /* 砖红：只用于极少量强调，避开 AI 味很重的蓝紫渐变 */
+  --accent-soft: #f5e7e2;
+  --rule: rgba(22, 22, 26, 0.10);
+  --scan-ink: rgba(22, 22, 26, 0.16);
+  --rgb-a: #ff3b5c;
+  --rgb-b: #12b3c7;
+  --serif: "Newsreader", "Songti SC", Georgia, serif;
+  --sans: "Inter", -apple-system, "PingFang SC", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e10;
+    --fg: #f2f0ec;
+    --muted: #8d8a86;
+    --accent: #e0704f;
+    --accent-soft: #2a1a16;
+    --rule: rgba(242, 240, 236, 0.12);
+    --scan-ink: rgba(242, 240, 236, 0.10);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 极细格线，给纯色背景一点物质感。透明度压到几乎看不见，
+   目的是「说不上哪里不一样，但不像一块纯色」。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 0%, transparent 78%);
+  opacity: 0.55;
+}
+
+/* ---------- 版式标记（左上 / 右上） ---------- */
+.rule-mark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 34px clamp(20px, 5vw, 64px) 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rule-mark a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s;
+}
+.rule-mark a:hover { border-bottom-color: currentColor; }
+.rule-mark .mark-left { display: flex; align-items: center; gap: 10px; }
+.rule-mark .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ---------- 主区 ---------- */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(40px, 8vh, 96px) clamp(20px, 5vw, 64px);
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow::after {
+  content: "";
+  height: 1px;
+  width: clamp(40px, 12vw, 120px);
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* ---------- 404 数字 + glitch ---------- */
+.glitch {
+  position: relative;
+  display: inline-block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(96px, 21vw, 232px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  margin: 0;
+  font-variant-numeric: lining-nums;
+  isolation: isolate;
+}
+
+/* 两层伪元素做 RGB 分离。
+   steps(1) 是关键：位移要在一帧内瞬间完成，而不是平滑过渡——
+   平滑过渡看起来像「在飘」，瞬间跳变才像「信号错位」。
+
+   这里**刻意不用 mix-blend-mode: screen**。screen 的算法是
+   1-(1-a)(1-b)，叠在浅色底（接近白）上恒等于白，浅色主题下两层会
+   整个消失。默认主题就是浅色，等于 glitch 白做。改用实色叠加，
+   两个主题下表现一致。 */
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+.glitch::before {
+  color: var(--rgb-a);
+  clip-path: inset(100% 0 0 0);
+  animation: glitch-slice-a 6.2s infinite steps(1);
+}
+.glitch::after {
+  color: var(--rgb-b);
+  clip-path: inset(100% 0 0 0);
+  animation: glitch-slice-b 6.2s infinite steps(1);
+}
+
+@keyframes glitch-slice-a {
+  0%, 88%   { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+  89%       { clip-path: inset(12% 0 66% 0); transform: translate(-6px, -2px); }
+  91%       { clip-path: inset(58% 0 22% 0); transform: translate(5px, 1px); }
+  92.5%     { clip-path: inset(30% 0 48% 0); transform: translate(-3px, 2px); }
+  94%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+}
+
+@keyframes glitch-slice-b {
+  0%, 88.5%   { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+  89.5%       { clip-path: inset(70% 0 12% 0); transform: translate(6px, 2px); }
+  90.5%       { clip-path: inset(22% 0 62% 0); transform: translate(-4px, -1px); }
+  93%         { clip-path: inset(44% 0 34% 0); transform: translate(4px, -2px); }
+  94.5%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+}
+
+/* 扫描线：只在 glitch 的同一时间窗内亮起，不常驻。
+   常驻扫描线会让整页显脏，按需出现才克制。
+   线条颜色必须跟主题走：浅色底上用白线会直接消失（同一个坑，
+   见上面 ::before/::after 的注释）。 */
+.glitch .scan {
+  position: absolute;
+  inset: -4% -2%;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    var(--scan-ink) 3px 4px
+  );
+  opacity: 0;
+  animation: scan-burst 6.2s infinite steps(1);
+}
+@keyframes scan-burst {
+  0%, 88%     { opacity: 0; }
+  89%         { opacity: 1; }
+  94%         { opacity: 0.35; }
+  94.5%, 100% { opacity: 0; }
+}
+
+.glitch-caption {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+
+/* ---------- 文案区 ---------- */
+.copy {
+  margin-top: clamp(28px, 5vh, 46px);
+  max-width: 54ch;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 4.2vw, 42px);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+}
+h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.lede {
+  font-size: clamp(14.5px, 1.7vw, 16.5px);
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0 0 32px;
+}
+
+/* ---------- 操作 ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 11px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.22s, color 0.22s, border-color 0.22s, transform 0.22s;
+}
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.btn-primary { background: var(--fg); color: var(--bg); }
+.btn-primary:hover { transform: translateY(-1px); }
+
+.btn-ghost {
+  border-color: var(--rule);
+  color: var(--fg);
+  background: transparent;
+}
+.btn-ghost:hover { background: var(--accent-soft); border-color: transparent; }
+
+/* ---------- 页脚 ---------- */
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 0 clamp(20px, 5vw, 64px) 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+footer a { color: inherit; text-decoration: none; }
+footer a:hover { color: var(--fg); }
+
+/* 尊重「减少动效」偏好：glitch 全关，数字静态呈现 */
+@media (prefers-reduced-motion: reduce) {
+  .glitch::before,
+  .glitch::after,
+  .glitch .scan { animation: none; }
+  .btn-primary:hover { transform: none; }
+}
+
+@media (max-width: 560px) {
+  .rule-mark { padding-top: 24px; }
+  .rule-mark .mark-right { display: none; }
+  .actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="rule-mark">
+  <div class="mark-left">
+    <span class="dot"></span>
+    <a href="/AI-Anki">Anki 小工坊</a>
+  </div>
+  <div class="mark-right">
+    <a href="/AI-Anki">工坊</a>
+    &nbsp;·&nbsp;
+    <a href="/">门户</a>
+  </div>
+</div>
+
+<main>
+  <p class="eyebrow">Error 404 · Not Found</p>
+
+  <!-- 用 div 而不是 h2：这是装饰性图形文字，页面唯一的标题应是下面的 h1。
+       用 h2 会造成 h2 → h1 的标题层级倒挂，屏幕阅读器会读得莫名其妙。 -->
+  <div class="glitch" data-text="404" role="img" aria-label="错误 404">
+    404<span class="scan" aria-hidden="true"></span>
+  </div>
+  <p class="glitch-caption">SIGNAL LOST — 请求的地址不在索引里</p>
+
+  <div class="copy">
+    <h1>这一页没有卡片，<em>因为它从未被生成</em>。</h1>
+    <p class="lede">
+      可能是链接末尾多了一个字符，也可能这个地址已经被撤下。<br>
+      回到工坊，把你手边的材料交给它——几秒钟就能拿到一套可以导入 Anki 的记忆卡片。
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="/AI-Anki">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        回到工坊做卡片
+      </a>
+      <a class="btn btn-ghost" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        返回首页
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>Anki 小工坊</span>
+  <span><a href="/api/health">状态</a> · <a href="/intro">介绍</a></span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+# ==========================================================================
+# Anki 智能卡片平台 · .gitignore
+#
+# 排序原则：**先列密钥，再列数据**。
+#   密钥类放最前面，是因为一旦误提交，清理成本远高于其他任何一类
+#   （即使后续删除文件，历史里仍留着；要 rewrite history 才干净）。
+# ==========================================================================
+
+# ---------- 1. 密钥与凭据（绝不能提交） ----------
+# 全站 API Key / 支付 dev key / 邮件 RAM AccessKey 都在这一个文件里
+.env
+.env.*
+!.env.example
+
+# mail-relay 的邮箱 IMAP 密码 + 独立钉钉 webhook 都明文写在这里
+# （它被刻意烤进 mailrelay 镜像，不是挂载，所以不进 git 也不影响部署）
+mailrelay/config.json
+
+# ---------- 2. 数据与产物 ----------
+data/
+*.db
+*.sqlite3
+*.sqlite
+*.apkg
+blog_media/
+dist/
+# 私有 Notion 文稿镜像（个人文章，入口靠 .env 的 MIRROR_SLUG 门禁，绝不公开）
+docs_mirror/
+
+# ---------- 3. Python 运行时 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# 前端回归测试（scripts/test_sparkle_regression.js）临时装的 jsdom，无 package.json，不提交
+node_modules/
+
+# ---------- 4. 日志与临时文件 ----------
+*.log
+*.err
+*.bak
+*.swp
+*.swo
+*~
+
+# ---------- 5. 工具与本地产物 ----------
+# 本地 Agent 工作区（含 memory 笔记，里面有 webhook / 账号等敏感引用）
+.workbuddy/
+.DS_Store
+.idea/
+.vscode/
+钉钉假期学习进度打卡排名.html
+
+# 交接包（含真实密钥，绝不提交）
+HANDOVER.md
+
+# mihomo 出口配置：含机场订阅链接（订阅 token 即凭据，泄露=被他人盗用订阅）
+scripts/mihomo_notion_us.yaml
