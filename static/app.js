@@ -4523,6 +4523,27 @@ async function regenerateSingleCard(index) {
   spin.className = "loading-29";
   spin.title = "正在重修";
   if (regenHost) regenHost.appendChild(spin);
+  const noteId = "regen-note-" + index;
+  const retry = regenHost?.querySelector('[title*="重修"]');
+  document.getElementById(noteId)?.remove();
+  retry?.removeAttribute("aria-describedby");
+  const refreshAfterIssue = async (message) => {
+    if (session !== authState.token) return;
+    state.freeRegen = null;
+    state.quota = null;
+    updateQuotaDisplay();
+    showToast(message, "error");
+    if (regenHost?.isConnected) {
+      const note = document.createElement("p");
+      note.id = noteId;
+      note.className = "param-note";
+      note.style.margin = "10px 12px";
+      note.textContent = message;
+      regenHost.after(note);
+      retry?.setAttribute("aria-describedby", noteId);
+    }
+    await initQuota();
+  };
 
   try {
     const resp = await fetchWithTimeout("/api/regenerate_card", {
@@ -4531,7 +4552,8 @@ async function regenerateSingleCard(index) {
       body: JSON.stringify({
         card: card,
         card_type: state.cardType,
-        detail_mode: state.detailMode
+        detail_mode: state.detailMode,
+        max_charge: 1
       })
     }, 60000);
     const data = await resp.json();
@@ -4545,7 +4567,12 @@ async function regenerateSingleCard(index) {
         openLoginModal((data && data.detail) || "请先登录后再使用重修功能");
         return;
       }
-      showToast((data && data.detail) || `重修失败（HTTP ${resp.status}）`, "error");
+      const message = typeof data?.detail === "string" ? data.detail : "重修失败（HTTP " + resp.status + "）";
+      if ([402, 409, 503].includes(resp.status)) {
+        await refreshAfterIssue(message);
+      } else {
+        showToast(message, "error");
+      }
       return;
     }
     if (data.card) {
@@ -4558,12 +4585,14 @@ async function regenerateSingleCard(index) {
       state.cards[current] = data.card;
       renderCards();
       renderStudyCard();
-      showToast(data.charged ? `重修完成，扣除 ${data.charged} 积分。` : "重修完成，本次免费。", "success");
+      const remaining = state.freeRegen === null ? "" : "剩余免费 " + state.freeRegen + " 次。";
+      showToast(data.charged ? "重修完成，扣除 " + data.charged + " 积分。" :
+        "重修完成，本次免费。" + remaining, "success");
     } else {
-      showToast("没有收到可用结果，请先核对账户记录。","error");
+      await refreshAfterIssue("没有收到可用结果，请先核对账户记录。");
     }
   } catch (e) {
-    showToast("未确认重修结果。请先核对余额，避免重复提交。", "error");
+    await refreshAfterIssue("未确认重修结果。请先核对余额，避免重复提交。");
   } finally {
     state.regenBusy = false;
     // 必须在 finally 里收——401 分支是 return，走不到下面的正常路径。
@@ -4700,6 +4729,14 @@ function renderStudyCard() {
   backEl.innerHTML = buildBackHtml(card);
 
   inner.classList.toggle("flipped", state.studyFlipped);
+  // 换卡时直接落到新题面，避免上一次翻转短暂露出下一题的答案。
+  if (!state.studyFlipped) {
+    for (const face of [inner, frontEl, backEl]) {
+      for (const transition of face.getAnimations?.() || []) {
+        if (["transform", "visibility"].includes(transition.transitionProperty)) transition.finish();
+      }
+    }
+  }
 
   // 遮罩交互：三套挖空模板都要能点开
   const clozeLike = (state.cardType === "cloze"
