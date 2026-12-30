@@ -27,7 +27,7 @@ from app import prettify_themes
 # 曾经这里写 "Anki Smart Platform"，而站内预览写 "LC Learning"——
 # 同一套模板在「预览」和「导出后」显示两个不同的署名，是明确的 bug。
 _LICENSE_FOOTER = (
-    '<div class="license-foot">Design: CC-BY-4.0 | LC Learning</div>'
+    '<div class="license-foot">Design: <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a> | LC Learning</div>'
 )
 
 # 词典条目块。由 app/dictionary.py 的 render_entry_html 预渲染成 HTML 字符串，
@@ -445,7 +445,7 @@ MED_FOLDOUT_AFMT = (
     '<div class="back-label" style="color:#0891b2">Clinical Analysis · 诊断解析</div>'
     '<div class="back-content">{{Back}}</div>'
     + _DICT_BLOCK +
-    '<div class="license-foot">Design: CC-BY-4.0 | LC Learning</div>'
+    _LICENSE_FOOTER +
     '</div>'
 )
 
@@ -543,10 +543,9 @@ MARKER_HIGHLIGHT_AFMT = (
 #
 # 上游 https://github.com/pranavdeshai/anki-prettify · 作者 @pranavdeshai · MIT。
 #
-# 我们只重写 HTML 骨架，CSS 逐字取自上游（见 app/prettify_themes.py），
-# 保证「真的是 prettify 的观感」而不是山寨近似。
+# HTML 和 CSS 适配了本项目的词典字段、中文字体回退和本地资源策略。
 #
-# 上游模板用到的三个特殊标记都不需要声明字段，Anki 内置支持：
+# 上游模板的标记，原位编辑和可点击标签的可用性取决于客户端及插件：
 #   {{Deck}}            当前牌组名（上游用它做「面包屑」导航）
 #   {{Tags}}            笔记标签（上游把它渲染成可点击的 chip）
 #   {{edit:...}}        桌面端原地编辑
@@ -555,13 +554,30 @@ MARKER_HIGHLIGHT_AFMT = (
 # MIT 合规：版权声明同时出现在两处——模板源码顶部的 HTML 注释（不影响渲染），
 # 以及卡片底部的可见脚注。两处都不可移除。
 
+# 把许可全文写入模型，离线导入和分享卡组时仍能查阅。
+_MIT_TERMS = """Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE."""
 _PRETTIFY_NOTICE = (
     "<!--\n"
-    "  Template: Prettify — https://github.com/pranavdeshai/anki-prettify\n"
-    "  Copyright (c) 2022 Deshai Pranav (@pranavdeshai)\n"
-    "  Licensed under the MIT License. This notice must be retained.\n"
-    "  CSS is used verbatim from upstream; see app/prettify_themes.py.\n"
-    "-->"
+    "Template: Prettify — https://github.com/pranavdeshai/anki-prettify\n"
+    "CSS adapted for Chinese font fallback and dictionary fields. Fonts not bundled.\n"
+    "MIT License\n\nCopyright (c) 2022 Deshai Pranav (@pranavdeshai)\n\n"
+    + _MIT_TERMS + "\n-->"
 )
 
 _PRETTIFY_FOOTER = (
@@ -630,9 +646,12 @@ def _prettify_tail(footer: str = _PRETTIFY_FOOTER) -> str:
 
 
 # ---- 标准型（QA / 词汇）：Front + Back ----
+# genanki 通过正面模板判断是否建卡。它无法识别 edit:Front 过滤器，
+# 会将可选的 Dict 也算成必填，导致有笔记却无卡片。正面使用原生字段，
+# 背面仍保留两字段的原位编辑能力，字段名、顺序和模型 ID 均不变。
 PRETTIFY_STD_QFMT = (
     _prettify_head()
-    + '  <div class="prettify-field prettify-field--front">{{edit:Front}}</div>\n'
+    + '  <div class="prettify-field prettify-field--front">{{Front}}</div>\n'
     + _prettify_tail()
 )
 PRETTIFY_STD_AFMT = (
@@ -807,6 +826,7 @@ IX_TEMPLATE_BY_TYPE = {k: "interactive_" + k for k in _IX_SPECS}
 # 加 prettify 填空模板时必然漏改，所以改成模板自带声明。
 TEMPLATES: Dict[str, dict] = {
     "modern_qa": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": "现代简约",
         "fields": ["Front", "Back", "Dict"],
         "css": MODERN_QA_CSS,
@@ -814,6 +834,7 @@ TEMPLATES: Dict[str, dict] = {
         "af": MODERN_QA_AFMT,
     },
     "elegant_vocab": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": "学术雅致",
         "fields": ["Front", "Phonetic", "Pos", "Back", "Root", "Example", "Dict"],
         "css": ELEGANT_VOCAB_CSS,
@@ -821,6 +842,7 @@ TEMPLATES: Dict[str, dict] = {
         "af": ELEGANT_VOCAB_AFMT,
     },
     "cloze_highlight": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": "荧光高亮",
         "fields": ["Text", "Back Extra", "Dict"],
         "css": CLOZE_HIGHLIGHT_CSS,
@@ -900,6 +922,7 @@ TEMPLATES: Dict[str, dict] = {
     # 不再写 `template_id == "interactive_choice"` 这种硬编码判断——
     # 上一轮加 prettify 填空时，硬编码的 is_cloze 就是这么漏改的。
     "interactive_choice": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": _IX_SPECS["choice"]["name"],
         "fields": _IX_SPECS["choice"]["fields"],
         "css": _IX_CSS_ALL,
@@ -912,6 +935,7 @@ TEMPLATES: Dict[str, dict] = {
         "interactive": "choice",
     },
     "interactive_typein": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": _IX_SPECS["typein"]["name"],
         "fields": _IX_SPECS["typein"]["fields"],
         "css": _IX_CSS_ALL,
@@ -924,6 +948,7 @@ TEMPLATES: Dict[str, dict] = {
         "interactive": "typein",
     },
     "interactive_order": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": _IX_SPECS["order"]["name"],
         "fields": _IX_SPECS["order"]["fields"],
         "css": _IX_CSS_ALL,
@@ -936,6 +961,7 @@ TEMPLATES: Dict[str, dict] = {
         "interactive": "order",
     },
     "interactive_match": {
+        "license": "CC-BY-4.0 | LC Learning",
         "name": _IX_SPECS["match"]["name"],
         "fields": _IX_SPECS["match"]["fields"],
         "css": _IX_CSS_ALL,
@@ -948,6 +974,11 @@ TEMPLATES: Dict[str, dict] = {
         "interactive": "match",
     },
 }
+
+# 随模型保留 MIT 授权正文，卡片内容的权利仍属于各自权利人。
+for _tpl in TEMPLATES.values():
+    if _tpl.get("license") == "MIT | LC Learning":
+        _tpl["af"] += "\n<!--\nMIT License\n\nCopyright (c) LC Learning\n\n" + _MIT_TERMS + "\n-->"
 
 DEFAULT_TEMPLATE = "modern_qa"
 
