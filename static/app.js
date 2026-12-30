@@ -54,12 +54,13 @@ const state = {
   etymology: false,   // 词汇卡是否附带词根词缀拆解（仅 vocab 生效）
   cards: [],
   quality: null,
-  quota: 100.0,
+  quota: null,
   // 顶部胶囊里那个数字的**语义**：登录用户是积分余额，匿名访客是剩余试用次数。
   // 两者共用同一个 DOM 位置，但绝不能共用文案——否则匿名用户会看到
   // 「积分: 10」这种根本不存在的钱包（老 /api/quota 返回的就是那个 10）。
   quotaMode: "anon",        // "credit" | "anon"
-  freeRegen: 5,
+  freeRegen: null,
+  regenBusy: false,
   deckName: "小工坊_Deck",
   viewMode: "stream",       // "stream" | "study"
   studyIndex: 0,
@@ -188,8 +189,7 @@ function forceAbortGeneration() {
   const loading = document.getElementById("loading");
   if (btn) btn.disabled = false;
   if (loading) loading.style.display = "none";
-  localStorage.removeItem("ankicraft_active_task_id");
-  showToast("已取消本次生成，可以重新点击生成", "info", 4000);
+  showToast("已停止等待。服务器可能仍在处理，请先查看原任务或核对余额。", "info", 5500);
 }
 
 function bindStuckActions() {
@@ -203,100 +203,26 @@ function bindStuckActions() {
 // 生成加载态副标题的默认文案。计时结束后要还原回来，下次生成才重新计时。
 const LOADING_SUB_DEFAULT = "一张卡一个重点，复习更高效";
 
-/* ============================================================
- * 生成进度条
- * ------------------------------------------------------------
- * 为什么是进度条而不是转圈：
- *   转圈只传达「在转」，用户读到的是「没有进度、很慢」。横向推进的进度条
- *   自带「有终点」的心理暗示，配合右侧百分比数字给出确定感。
- *
- * 进度数值怎么来的（关键：不能瞎编）：
- *   单次大模型调用是不可分割的黑盒，服务端给不出真实百分比。因此采用
- *   「真实里程碑 + 锚点间渐进逼近」的混合策略：
- *     · 每命中一个真实阶段（文档解析完成 / 开始生成 / 进入质检）就跳到
- *       对应锚点值——这部分是真实的；
- *     · 锚点之间按指数曲线缓慢爬升，永远在动，但**绝不越过下一个锚点**。
- *   这样同时避开两种最伤信任的形态：「卡在 99% 不动」和「提前跑满干等」。
- * ============================================================ */
+// 只显示服务端报告的百分比。未返回数字时保留阶段说明和已用时间。
 const GEN_PROGRESS = (() => {
-  // 真实阶段锚点。数值差异刻意不均匀——生成卡片是耗时主段，所以给它最大跨度。
-  const ANCHOR = {
-    start: 8,        // 请求已提交
-    parsed: 22,      // 文档解析完成
-    generating: 34,  // 开始拆分知识点、生成卡片（最长的一段）
-    quality: 76,     // 进入 A 级质检与模板注入
-    done: 100,
-  };
-
-  let fill = null, pctEl = null, barEl = null;
-  let raf = null, creep = null;
-  let cur = 0, target = 0;
-
-  function paint() {
-    if (fill) fill.style.width = cur.toFixed(2) + "%";
-    if (pctEl) pctEl.textContent = Math.round(cur) + "%";
-    if (barEl) barEl.setAttribute("aria-valuenow", String(Math.round(cur)));
-  }
-
-  // 用 requestAnimationFrame 做数值追击，而不是交给 CSS transition：
-  // transition 在目标值频繁变化时会不断重置计时，观感会变成「越追越慢」。
-  function tick() {
-    const diff = target - cur;
-    if (Math.abs(diff) < 0.12) {
-      cur = target;
-      paint();
-      raf = null;
-      return;
+  let last = 0;
+  function paint(value) {
+    const bar = document.getElementById("loading-bar");
+    const label = document.getElementById("loading-pct");
+    const fill = document.getElementById("loading-fill");
+    if (Number.isFinite(value)) {
+      last = Math.max(last, Math.min(100, Math.round(value)));
+      bar?.setAttribute("aria-valuenow", String(last));
+      if (label) label.textContent = last + "%";
+      if (fill) fill.style.width = last + "%";
+    } else {
+      last = 0;
+      bar?.removeAttribute("aria-valuenow");
+      if (label) label.textContent = "";
+      if (fill) fill.style.width = "0%";
     }
-    cur += diff * 0.085;   // 指数逼近：起步快、尾部收窄
-    paint();
-    raf = requestAnimationFrame(tick);
   }
-
-  function to(v) {
-    target = Math.max(0, Math.min(100, v));
-    if (raf === null) raf = requestAnimationFrame(tick);
-  }
-
-  return {
-    start() {
-      fill = document.getElementById("loading-fill");
-      pctEl = document.getElementById("loading-pct");
-      barEl = document.getElementById("loading-bar");
-      cur = 0; target = 0;
-      paint();
-      // 锚点间爬升：定期把 target 往上顶一点，保证长等待里始终有肉眼可见位移。
-      // 上限锁在 96——最后 4% 只在真正完成时才给，避免「跑满却还在等」。
-      clearInterval(creep);
-      creep = setInterval(() => {
-        if (target >= 96) return;
-        to(target + Math.max(0.3, (96 - target) * 0.014));
-      }, 700);
-      to(ANCHOR.start);
-    },
-    reach(name) {
-      if (name in ANCHOR) to(ANCHOR[name]);
-    },
-    /** 直接设定目标百分比（供 SSE 后端真实进度调用）。走同一套 rAF 追击，
-     *  而不是硬写 width，避免与 creep 定时器、tick 循环互相覆盖导致进度条乱跳。
-     *  一旦后端开始吐真实进度，就停掉 creep（前端瞎猜的爬升），完全交给后端驱动。 */
-    set(v) {
-      clearInterval(creep);
-      creep = null;
-      to(v);
-    },
-    /** 完成时直接补满，但留一点尾巴让 100% 有个可感知的到达动作 */
-    finish() {
-      clearInterval(creep);
-      to(100);
-    },
-    /** 清理：重置数值但保留 100% 的一瞬可见，交由调用方决定何时隐藏容器 */
-    reset() {
-      clearInterval(creep);
-      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
-      cur = 0; target = 0;
-    },
-  };
+  return { start: () => paint(), set: paint, finish: () => paint(100), reset: () => paint() };
 })();
 
 // 预设模板元数据
@@ -591,6 +517,15 @@ const authState = {
 };
 
 function saveAuth(token, email, hasPassword) {
+  if (authState.token !== (token || "")) {
+    state._genAbortCtrl?.abort();
+    clearTask();
+    state.freeRegen = null;
+    state.quota = null;
+    state.quotaMode = token ? "credit" : "anon";
+    localStorage.removeItem("ankicraft_quota");
+    localStorage.removeItem("ankicraft_regen");
+  }
   authState.token = token || "";
   authState.email = email || "";
   if (hasPassword !== undefined) {
@@ -626,6 +561,8 @@ function showToast(message, type = "info", duration = 2600) {
   if (!container) {
     container = document.createElement("div");
     container.id = "toast-container";
+    container.setAttribute("role", "status");
+    container.setAttribute("aria-live", "polite");
     document.body.appendChild(container);
   }
   const toast = document.createElement("div");
@@ -635,6 +572,7 @@ function showToast(message, type = "info", duration = 2600) {
     <span class="toast-text"></span>
   `;
   toast.querySelector(".toast-text").textContent = message;
+  while (container.childElementCount >= 2) container.firstElementChild.remove();
   container.appendChild(toast);
   // 触发进入动画
   requestAnimationFrame(() => toast.classList.add("show"));
@@ -653,6 +591,7 @@ function showToast(message, type = "info", duration = 2600) {
  * 触发点：支付到账（claim 确认 / 付完回来自动检测 / 轮询到账）。
  */
 function celebrate() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:99999;";
   canvas.width = window.innerWidth;
@@ -724,10 +663,14 @@ function showConfirm(message, opts = {}) {
 
   return new Promise((resolve) => {
     let overlay = document.getElementById("confirm-modal");
-    if (overlay) overlay.remove();
+    if (overlay) { resolve(false); return; }
     overlay = document.createElement("div");
     overlay.className = "modal-overlay";
+    document.getElementById("toast-container")?.replaceChildren();
     overlay.id = "confirm-modal";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label",title);
     overlay.innerHTML = `
       <div class="modal-box confirm-modal-box">
         <div class="modal-head">
@@ -743,10 +686,22 @@ function showConfirm(message, opts = {}) {
     document.body.appendChild(overlay);
     overlay.style.display = "flex";
 
+    const trigger = document.activeElement;
+    overlay.querySelector("#confirm-cancel").focus();
     const close = (result) => {
       overlay.remove();
+      if (trigger?.isConnected) trigger.focus();
       resolve(result);
     };
+    overlay.addEventListener("keydown", e => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const cancel = overlay.querySelector("#confirm-cancel");
+        const ok = overlay.querySelector("#confirm-ok");
+        (document.activeElement === ok ? cancel : ok).focus();
+      }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(false); }
+    });
     overlay.querySelector("#confirm-cancel").addEventListener("click", () => close(false));
     overlay.querySelector("#confirm-ok").addEventListener("click", () => close(true));
     overlay.addEventListener("click", (e) => { if (e.target === overlay) close(false); });
@@ -757,12 +712,16 @@ function showConfirm(message, opts = {}) {
 async function fetchWithTimeout(url, options = {}, timeoutMs = 60000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const stop = () => controller.abort();
+  if (options.signal?.aborted) stop();
+  else options.signal?.addEventListener("abort", stop, { once: true });
   try {
     // 自动附带登录 token（不覆盖已有 header，也不动 FormData 的 Content-Type）
     const headers = { ...(options.headers || {}), ...authHeaders() };
     return await fetch(url, { ...options, headers, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener("abort", stop);
   }
 }
 
@@ -791,7 +750,16 @@ document.addEventListener("DOMContentLoaded", () => {
   // G-01：进工具页埋点（漏斗起点）。失败静默，绝不阻塞页面初始化。
   reportEvent("enter_tool");
 
-  // 刷新/误关后恢复未完成的制卡任务（修复「一刷新就全没了」）
+  // 断线后只读恢复原任务。结束查看不会取消已经发往服务器的请求。
+  document.getElementById("resume-task")?.addEventListener("click", restoreActiveTask);
+  document.getElementById("dismiss-task")?.addEventListener("click", async () => {
+    const task = activeTask();
+    if (!task || state._genAbortCtrl) return;
+    const close = await showConfirm("服务器可能仍在处理。本页将不再恢复这个任务，重新制卡可能再次扣费。", {
+      title: "结束查看原任务？", confirmText: "结束查看", cancelText: "保留任务"
+    });
+    if (close && !state._genAbortCtrl && activeTask()?.id === task.id) clearTask();
+  });
   restoreActiveTask();
 
   document.getElementById("generate-btn").addEventListener("click", handleGenerate);
@@ -908,43 +876,31 @@ function initTheme() {
 }
 
 /* ---------- 算力与重修状态 ---------- */
+let quotaRequest = 0;
 async function initQuota() {
-  // 登录用户以 /api/me 的个人算力为准
-  if (isLoggedIn()) {
-    state.quotaMode = "credit";
-    try {
-      const resp = await fetchWithTimeout("/api/me", {}, 10000);
-      if (resp.ok) {
-        const data = await resp.json();
-        state.quota = data.quota;
-        localStorage.setItem("ankicraft_quota", String(state.quota));
-      } else if (resp.status === 401) {
-        saveAuth("", ""); // token 失效，清掉
-      }
-    } catch (e) {
-      const savedQuota = localStorage.getItem("ankicraft_quota");
-      if (savedQuota !== null) state.quota = parseFloat(savedQuota);
+  const request = ++quotaRequest;
+  const session = authState.token;
+  state.quotaMode = session ? "credit" : "anon";
+  try {
+    const resp = await fetchWithTimeout(session ? "/api/me" : "/api/quota", {}, 10000);
+    if (session !== authState.token || request !== quotaRequest) return;
+    if (resp.status === 401 && session) {
+      saveAuth("", "");
+      updateQuotaDisplay();
+      return initQuota();
     }
-  } else {
-    // 匿名访客：/api/quota 返回的是「今日剩余免费试用次数」，不是积分。
-    // 这点必须让 UI 也说清楚（见 updateQuotaDisplay 的文案分支）。
-    state.quotaMode = "anon";
-    try {
-      const resp = await fetchWithTimeout("/api/quota", {}, 10000);
-      if (resp.ok) {
-        const data = await resp.json();
-        state.quota = data.quota;
-        if (data.mode === "anonymous_trial") state.quotaMode = "anon";
-        localStorage.setItem("ankicraft_quota", String(state.quota));
-      }
-    } catch (e) {
-      const savedQuota = localStorage.getItem("ankicraft_quota");
-      if (savedQuota !== null) state.quota = parseFloat(savedQuota);
-    }
+    const data = resp.ok ? await resp.json() : {};
+    if (session !== authState.token || request !== quotaRequest) return;
+    state.quota = Number.isFinite(data.quota) ? data.quota : null;
+  } catch (_) {
+    if (session !== authState.token || request !== quotaRequest) return;
+    state.quota = null;
   }
-  const savedRegen = localStorage.getItem("ankicraft_regen");
-  if (savedRegen !== null) state.freeRegen = parseInt(savedRegen, 10);
   updateQuotaDisplay();
+}
+
+function quotaText() {
+  return Number.isFinite(state.quota) ? String(Number(state.quota.toFixed(2))) : "—";
 }
 
 function updateQuotaDisplay() {
@@ -952,10 +908,10 @@ function updateQuotaDisplay() {
   if (label) {
     label.textContent = state.quotaMode === "anon" ? "免费试用: " : "积分: ";
   }
-  document.getElementById("quota-num").textContent = Math.round(state.quota);
-  document.getElementById("regen-count").textContent = `重修: ${state.freeRegen}次`;
-  localStorage.setItem("ankicraft_quota", state.quota);
-  localStorage.setItem("ankicraft_regen", state.freeRegen);
+  document.getElementById("quota-num").textContent = quotaText();
+  const counter = document.getElementById("regen-count");
+  counter.textContent = state.freeRegen === null ? "重修规则" : `上次剩余免费 ${state.freeRegen} 次`;
+  counter.title = "每个账号累计前 5 次免费，所有卡包共用，第 6 次起每次 1 积分。";
 }
 
 /* ---------- 登录 / 注册 / 忘记密码（三个视图共用一个弹窗） ----------
@@ -1762,6 +1718,7 @@ function bindEscapeCloseModals() {
   const CLOSERS = {
     "login-modal": closeLoginModal,
     "set-pwd-modal": closeSetPasswordModal,
+    "plan-modal": () => document.getElementById("plan-skip")?.click(),
   };
   const IDS = [
     "login-modal", "set-pwd-modal", "pricing-modal", "export-modal",
@@ -1805,7 +1762,7 @@ function toggleAvatarMenu() {
       ${vipDetail}
     </div>
     <div class="avatar-menu-quota">
-      <div class="quota-bar-label"><span>积分余额</span><span><b>${state.quota.toFixed(0)}</b> 积分</span></div>
+      <div class="quota-bar-label"><span>积分余额</span><span><b>${quotaText()}</b> 积分</span></div>
     </div>
     <div class="avatar-menu-items">
       <button class="avatar-menu-item" id="menu-orders">
@@ -2383,14 +2340,26 @@ function renderDemoCard() {
 
   const hint = document.getElementById("demo-type-hint");
   if (hint) {
-    hint.innerHTML = `左边选的是 <b>${escapeHtml(CARD_TYPE_LABEL[cardType] || cardType)}</b>，`
-      + `右边演示的就是这类卡片配「${escapeHtml(d.tplLabel)}」的样子`;
+    hint.textContent = `示例题型 · ${CARD_TYPE_LABEL[cardType] || cardType}　${d.tplLabel}`;
   }
 }
 
 function initLiveDemoCard() {
   const inner = document.getElementById("demo-card-inner");
   if (!inner) return;
+  const flip = document.getElementById("toggle-sample");
+  flip?.addEventListener("click", () => inner.click());
+  const syncFace = () => {
+    if (!flip) return;
+    const back = inner.classList.contains("flipped");
+    const frontFace = inner.querySelector(".live-card-face.front");
+    const backFace = inner.querySelector(".live-card-face.back");
+    if (frontFace) frontFace.inert = back;
+    if (backFace) backFace.inert = !back;
+    flip.setAttribute("aria-pressed",String(back));
+    flip.textContent = back ? "回到题面" : "查看答案";
+  };
+  if (flip) new MutationObserver(syncFace).observe(inner,{attributes:true,attributeFilter:["class"],childList:true});
   // 翻面用事件委托，因为 renderDemoCard() 会重建内层 DOM
   inner.addEventListener("click", (e) => {
     // 互动区自己吞掉点击（上面挂了 stopPropagation），这里只会收到翻卡意图
@@ -2451,7 +2420,9 @@ function paintActiveTemplate() {
   const grid = document.getElementById("template-grid");
   if (!grid) return;
   grid.querySelectorAll(".tpl-item").forEach((el) => {
-    el.classList.toggle("active", el.dataset.tplId === state.templateId);
+    const selected = el.dataset.tplId === state.templateId;
+    el.classList.toggle("active", selected);
+    el.setAttribute("aria-pressed", String(selected));
   });
 }
 
@@ -2513,7 +2484,9 @@ function renderTemplateGrid() {
 
   grid.innerHTML = "";
   visible.forEach((tpl) => {
-    const item = document.createElement("div");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("aria-pressed", String(tpl.id === state.templateId));
     item.className = `tpl-item ${tpl.id === state.templateId ? "active" : ""}`;
     item.dataset.tplId = tpl.id;
     item.innerHTML = `
@@ -2656,9 +2629,13 @@ function bindInputTabs() {
   const paramMatrix = document.querySelector(".param-matrix");
   const actionFooter = document.querySelector(".action-footer");
   tabs.forEach(tab => {
+    tab.setAttribute("aria-pressed",String(tab.classList.contains("active")));
+    tab.setAttribute("aria-controls","pane-" + tab.dataset.mode);
     tab.addEventListener("click", () => {
-      tabs.forEach(t => t.classList.remove("active"));
-      tab.classList.add("active");
+      tabs.forEach(t => {
+        t.classList.toggle("active",t === tab);
+        t.setAttribute("aria-pressed",String(t === tab));
+      });
       const mode = tab.dataset.mode;
       document.getElementById("pane-text").style.display = mode === "text" ? "block" : "none";
       document.getElementById("pane-file").style.display = mode === "file" ? "block" : "none";
@@ -2738,14 +2715,7 @@ function bindCharCount() {
     counter.textContent = len;
     clearBtn.style.display = len > 0 ? "inline-block" : "none";
 
-    // 估算卡片数量与积分消耗（与后端 credits 的费率保持一致）。
-    // 后端 TOKENS_PER_CREDIT=250，约 1 张卡 = 0.8 积分（全局 8 折优惠）。
-    // 这里只做轻量前估，真实扣费以生成后服务端返回为准。
-    let estCards = _estimateCards(ta.value);
-    if (len === 0) estCards = 0;
-    // 1 张卡约 0.8 积分；向上取整到整数，让「预计消耗」数字干净
-    const estCost = estCards === 0 ? 0 : Math.max(1, Math.round(estCards * 0.8));
-    estimate.textContent = `预计拆解 ~${estCards} 张卡 (约消耗 ${estCost} 积分)`;
+    estimate.textContent = len ? `预计约 ${_estimateCards(ta.value)} 张，按实际用量结算` : "等待输入";
   });
 }
 
@@ -2758,14 +2728,20 @@ function clearInput() {
 /* ---------- 一键样本 ---------- */
 function bindSamples() {
   document.querySelectorAll(".sample-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
+    pill.addEventListener("click", async () => {
       const key = pill.dataset.sample;
       const sample = SAMPLES[key];
       if (!sample) return;
 
-      // 切换到文本输入
-      document.querySelector(`#input-tabs [data-mode="text"]`).click();
       const ta = document.getElementById("input-text");
+      const previous = ta.value;
+      if (previous.trim() && previous !== sample.text) {
+        const replace = await showConfirm("当前文本会替换为示例。已选文档仍会保留。", {
+          title: "使用示例材料？", confirmText: "替换文本", cancelText: "保留草稿"
+        });
+        if (!replace || previous !== ta.value) return;
+      }
+      document.querySelector(`#input-tabs [data-mode="text"]`).click();
       ta.value = sample.text;
       ta.dispatchEvent(new Event("input"));
 
@@ -2786,7 +2762,13 @@ function bindDropzone() {
   const fileStatSpan = document.getElementById("parsed-file-stat");
   const removeBtn = document.getElementById("btn-remove-file");
 
-  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("click", e => { if (e.target !== fileInput) fileInput.click(); });
+  dropzone.addEventListener("keydown", e => {
+    if (e.target === dropzone && ["Enter"," "].includes(e.key)) {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
   dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
   dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
   dropzone.addEventListener("drop", (e) => {
@@ -2986,7 +2968,7 @@ function bindRetheme() {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.detail || "换肤导出失败");
         }
-        const blob = await res.blob();
+        const blob = await readDeckResponse(res);
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -3168,7 +3150,7 @@ function bindEnhance() {
           const err = await exportRes.json().catch(() => ({}));
           throw new Error(err.detail || "打包下载失败");
         }
-        const blob = await exportRes.blob();
+        const blob = await readDeckResponse(exportRes);
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -3188,35 +3170,91 @@ function bindEnhance() {
   }
 }
 
-/* ---------- 云端任务轮询兜底管理器 (断线恢复与弱网接管) ---------- */
-async function pollTaskUntilDone(taskId, callbacks = {}) {
-  const maxRetries = 60; // 约 90 秒最大重试
-  for (let i = 0; i < maxRetries; i++) {
-    await new Promise(r => setTimeout(r, 1500));
-    try {
-      const res = await fetch(`/api/generate/task/${taskId}`, {
-        headers: { ...authHeaders() }
-      });
-      if (!res.ok) continue;
-      const t = await res.json();
-      if (callbacks.onProgress) callbacks.onProgress(t.percent, t.message);
-      if (callbacks.onPilot && t.pilot) callbacks.onPilot(t.pilot);
-      if (callbacks.onWorkerUpdate && t.workers) callbacks.onWorkerUpdate(t.workers);
-
-      if (t.status === "done") {
-        return t;
-      }
-      if (t.status === "error") {
-        throw new Error(t.error || t.message || "生成遇到异常");
-      }
-    } catch (e) {
-      if (e.message && e.message.includes("生成遇到异常")) throw e;
+/* 只保存任务编号和版式。请求已送出时，恢复只允许 GET，绝不重发制卡 POST。 */
+const TASK_KEY = "ankicraft_active_task_id";
+const LAYOUT_KEY = "ankicraft_active_layout";
+const validTaskId = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
+let pendingTask = null;
+function activeTask() {
+  if (pendingTask) return pendingTask;
+  try {
+    const id = localStorage.getItem(TASK_KEY);
+    if (!validTaskId(id)) return null;
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "null");
+    pendingTask = saved?.id === id && templateSupportsType(saved.templateId, saved.cardType)
+      ? {id, templateId:saved.templateId, cardType:saved.cardType} : {id};
+    return pendingTask;
+  } catch (_) { return null; }
+}
+function showTaskAction() {
+  const action = document.getElementById("task-actions");
+  if (action) action.hidden = !activeTask() || !!state._genAbortCtrl;
+}
+function rememberTask(id) {
+  if (!validTaskId(id)) return "";
+  pendingTask = {id, cardType:state.cardType, templateId:state.templateId};
+  try {
+    localStorage.setItem(TASK_KEY, id);
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(pendingTask));
+  } catch (_) { /* 仍可在当前页查询 */ }
+  return id;
+}
+function clearTask(id) {
+  if (!id || pendingTask?.id === id) pendingTask = null;
+  try {
+    if (!id || localStorage.getItem(TASK_KEY) === id) {
+      localStorage.removeItem(TASK_KEY);
+      localStorage.removeItem(LAYOUT_KEY);
     }
+  } catch (_) { /* 隐私窗口可能禁止本地存储 */ }
+  showTaskAction();
+}
+function assertWaiting(signal) {
+  if (signal?.aborted) throw new DOMException("Stopped", "AbortError");
+}
+function taskFailure(message) {
+  return Object.assign(new Error(message), {terminal:true});
+}
+function requireCards(result) {
+  if (!result) throw new Error("未确认生成结果。请先核对账户记录，避免重复提交。");
+  if (!Array.isArray(result.cards) || !result.cards.length) {
+    throw taskFailure("没有收到有效卡片，请先核对材料及账户记录。");
   }
-  throw new Error("云端任务同步超时，请检查网络后刷新重试");
+  return result;
+}
+async function pollTaskUntilDone(taskId, callbacks = {}) {
+  const signal = state._genAbortCtrl?.signal;
+  const until = Date.now() + 90000;
+  let failed = 0;
+  for (let attempt = 0; Date.now() < until; attempt++) {
+    if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
+    assertWaiting(signal);
+    let task;
+    try {
+      const resp = await fetchWithTimeout("/api/generate/task/" + encodeURIComponent(taskId), {signal}, 12000);
+      if ([401,403,404,410].includes(resp.status)) {
+        throw taskFailure("原任务已失效或当前账号无权查看。请先核对账户记录。");
+      }
+      if (!resp.ok) throw new Error();
+      task = await resp.json();
+      assertWaiting(signal);
+      if (!task || !["running","done","error"].includes(task.status)) throw new Error();
+      failed = 0;
+    } catch (error) {
+      assertWaiting(signal);
+      if (error.terminal) throw error;
+      if (++failed >= 3) break;
+      continue;
+    }
+    callbacks.onProgress?.(task.percent, task.message);
+    if (task.pilot) callbacks.onPilot?.(task.pilot);
+    if (task.workers) callbacks.onWorkerUpdate?.(task.workers);
+    if (task.status === "done") return requireCards(task);
+    if (task.status === "error") throw taskFailure(task.error || task.message || "生成未完成，请核对账户记录。");
+  }
+  throw new Error("暂时无法确认结果。网络恢复后可继续查看原任务，无需重新制卡。");
 }
 
-/* ---------- 生成主流程 ---------- */
 /* ---------- 用户卡包库：保存 / 回看 / 重导出 ---------- */
 
 async function handleSaveDeck() {
@@ -3363,7 +3401,7 @@ async function exportSavedDeck(id, btn) {
       showToast(d.detail || "导出失败", "error");
       return;
     }
-    const blob = await resp.blob();
+    const blob = await readDeckResponse(resp);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -3392,7 +3430,7 @@ function fmtTime(ts) {
 function showPlanConfirm(plan) {
   return new Promise((resolve) => {
     const modal = document.getElementById("plan-modal");
-    if (!modal) { resolve(); return; }
+    if (!modal) { resolve(false); return; }
 
     // 填充内容
     const docKind = document.getElementById("plan-doc-kind");
@@ -3429,14 +3467,29 @@ function showPlanConfirm(plan) {
     const skip = document.getElementById("plan-skip");
     const closeX = document.getElementById("plan-close-x");
 
+    const keepFocus = event => {
+      if (event.key !== "Tab") return;
+      const buttons = [closeX, confirm, skip].filter(Boolean);
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    modal.addEventListener("keydown", keepFocus);
     const cleanup = () => {
       modal.style.display = "none";
+      modal.removeEventListener("keydown", keepFocus);
       confirm && confirm.removeEventListener("click", onConfirm);
       skip && skip.removeEventListener("click", onSkip);
       closeX && closeX.removeEventListener("click", onSkip);
     };
-    const onConfirm = () => { cleanup(); resolve(); };
-    const onSkip = () => { cleanup(); resolve(); };
+    const onConfirm = () => { cleanup(); resolve(true); };
+    const onSkip = () => { cleanup(); resolve(false); };
+    skip?.focus();
 
     confirm && confirm.addEventListener("click", onConfirm);
     skip && skip.addEventListener("click", onSkip);
@@ -3497,74 +3550,75 @@ function applyGeneratedResult(data) {
     // 只在导出那一步才需要账号，到那时再讲（见 executeDownload）。
     showToast(`已生成 ${data.cards.length} 张卡！导出 .apkg 时注册一个账号就行`, "success", 4200);
   } else if (data.cost > 0) {
-    showToast(`已生成 ${data.cards.length} 张卡，消耗 ${data.cost} 积分`, "success");
+    showToast(`已生成 ${data.cards.length} 张卡。本次用量折合 ${data.cost} 积分，实扣请核对账户余额。`, "success");
   }
 }
 
-/* 刷新恢复：页面加载时若存在未完成/刚完成的任务，接管进度并把结果带回来。
-   修复「一刷新就全没了」——SSE 中断或误刷新后，靠 task_id 从云端把卡捞回来。 */
+/* 刷新后继续查看，完成时恢复原题型和模板。 */
 async function restoreActiveTask() {
-  let taskId = "";
-  try {
-    taskId = localStorage.getItem("ankicraft_active_task_id") || "";
-  } catch (e) {
-    return;
-  }
-  if (!taskId) return;
-
+  const task = activeTask();
+  if (!task || state._genAbortCtrl) return;
   const loading = document.getElementById("loading");
   const stepText = document.getElementById("loading-step-text");
   const btn = document.getElementById("generate-btn");
   if (!loading || !btn) return;
-
-  // 显示加载态，给用户「正在恢复」的明确信号
+  const ctrl = new AbortController();
+  state._genAbortCtrl = ctrl;
+  state._genUserAborted = false;
   btn.disabled = true;
+  showTaskAction();
   loading.style.display = "flex";
-  if (stepText) stepText.textContent = "检测到未完成的制卡任务，正在从云端恢复...";
+  stepText.textContent = "正在查询上次制卡结果…";
   GEN_PROGRESS.start();
-
+  armStuckWatch(STUCK_DELAY_FIRST);
   try {
-    const data = await pollTaskUntilDone(taskId, {
+    const result = await pollTaskUntilDone(task.id, {
       onProgress: (p, msg) => {
-        if (typeof p === "number") GEN_PROGRESS.set(Math.min(100, Math.max(0, p)));
-        if (msg && stepText) stepText.textContent = msg;
-      },
+        if (Number.isFinite(p)) GEN_PROGRESS.set(p);
+        if (msg) stepText.textContent = msg;
+      }
     });
-    if (!data || !data.cards || data.cards.length === 0) {
-      showToast("上次任务未能恢复出卡片，请重新生成", "error");
-      return;
-    }
-    applyGeneratedResult(data);
-    GEN_PROGRESS.finish();
-    setTimeout(() => {
-      btn.disabled = false;
-      loading.style.display = "none";
-      GEN_PROGRESS.reset();
-    }, 480);
-  } catch (e) {
-    showToast("恢复上次任务失败，请重新生成", "error");
-    GEN_PROGRESS.reset();
-    btn.disabled = false;
-    loading.style.display = "none";
+    assertWaiting(ctrl.signal);
+    const kind = result.cards[0].type || task.cardType || "qa";
+    const type = templatesForType(kind).length ? kind : "qa";
+    state.templateId = templateSupportsType(task.templateId, type) ? task.templateId : defaultTemplateFor(type);
+    state.tplMemory[type] = state.templateId;
+    setCardType(type);
+    applyGeneratedResult(result);
+    clearTask(task.id);
+  } catch (err) {
+    if (err.terminal) clearTask(task.id);
+    if (!ctrl.signal.aborted) showToast(err.message, "error", 5500);
   } finally {
-    localStorage.removeItem("ankicraft_active_task_id");
+    state._genAbortCtrl = null;
+    disarmStuckWatch();
+    GEN_PROGRESS.reset();
+    loading.style.display = "none";
+    btn.disabled = false;
+    showTaskAction();
   }
 }
 
 async function handleGenerate() {
-  const textVal = document.getElementById("input-text").value.trim();
-  if (!textVal && !state.uploadedFile) {
+  if (state._genAbortCtrl) return;
+  if (activeTask()) return restoreActiveTask();
+  const mode = document.querySelector("#input-tabs button.active")?.dataset?.mode || "text";
+  if (mode !== "file" && mode !== "text") return;
+  const field = document.getElementById("input-text");
+  const file = mode === "file" ? state.uploadedFile : null;
+  const textVal = mode === "text" ? field.value.trim() : "";
+  if (!textVal && !file) {
     showToast("请先粘贴文本或上传文档材料", "error");
     return;
   }
 
-  // G-01：点击生成埋点（必须在最早位置，材料为空时也要埋点——记录「试过但失败」）
+  // 仅记录用户选择的方式和材料长度。
   try {
-    const cardType = document.querySelector('input[name="card-type"]:checked')?.value || "basic";
+    const cardType = state.cardType || "qa";
     reportEvent("click_generate", {
       card_type: cardType,
       text_len: textVal.length,
-      has_upload: !!state.uploadedFile,
+      has_upload: !!file,
     });
   } catch (e) { /* 静默 */ }
 
@@ -3578,10 +3632,13 @@ async function handleGenerate() {
 
   // [F-03] 每次生成重新建立取消信号与死亡开关
   state._genUserAborted = false;
-  state._genAbortCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const ctrl = new AbortController();
+  state._genAbortCtrl = ctrl;
+  let activeTaskId = "";
+  let submitted = false;
   armStuckWatch(STUCK_DELAY_FIRST);
 
-  // 进度条：接管「有没有在推进」这件事。
+  // 服务端返回第一个进度事件前不显示百分比。
   GEN_PROGRESS.start();
 
   // 计时器：让用户看到秒数在推进。
@@ -3604,12 +3661,14 @@ async function handleGenerate() {
     let sourceText = textVal;
 
     // 若为文档上传：先解析文件提取文本，再走文本生成流程
-    if (state.uploadedFile) {
+    state.docTopic = "";
+    if (file) {
       stepText.textContent = "正在快速解析文档内容...";
       const formData = new FormData();
-      formData.append("file", state.uploadedFile);
-      const parseResp = await fetchWithTimeout("/api/parse", { method: "POST", body: formData }, 60000);
+      formData.append("file", file);
+      const parseResp = await fetchWithTimeout("/api/parse", { method: "POST", body: formData, signal: ctrl.signal }, 60000);
       const parseData = await parseResp.json();
+      assertWaiting(ctrl.signal);
       if (!parseResp.ok || !parseData.text) {
         throw new Error(parseData.detail || "文档解析失败，请检查文件格式");
       }
@@ -3617,13 +3676,13 @@ async function handleGenerate() {
       if (!sourceText) {
         throw new Error("文档内容为空，无法提取文字");
       }
-      // 回填到输入框，方便用户查看与后续编辑
-      document.getElementById("input-text").value = sourceText;
-      document.getElementById("input-text").dispatchEvent(new Event("input"));
-      if (state.uploadedFile && state.uploadedFile.name) {
-        state.docTopic = state.uploadedFile.name.replace(/\.[^.]+$/, "").trim();
+      // 隐藏栏可能已经有另一份文本草稿。
+      if (!field.value.trim()) {
+        field.value = sourceText;
+        field.dispatchEvent(new Event("input"));
       }
-      GEN_PROGRESS.reach("parsed");
+      state.docTopic = (file.name || "").replace(/\.[^.]+$/, "").trim();
+      if (state._genUserAborted) return;
     }
 
     const instructionVal = (document.getElementById("input-instruction")?.value || "").trim();
@@ -3637,7 +3696,7 @@ async function handleGenerate() {
       stepText.textContent = "正在分析材料，生成制卡方案...";
       try {
         const planResp = await fetchWithTimeout("/api/generate/plan", {
-          method: "POST",
+          method: "POST", signal: ctrl.signal,
           headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify({
             text: sourceText,
@@ -3648,13 +3707,18 @@ async function handleGenerate() {
           }),
         }, 30000);
         const planData = await planResp.json();
+        if (state._genUserAborted) return;
         if (planResp.ok && planData.ok && planData.plan) {
           // [FIX F-01] 弹出方案弹窗前，先隐藏加载遮罩，避免遮罩盖住弹窗导致用户点不到按钮
           loading.style.display = "none";
           clearInterval(state._loadTimer);
           // [F-03] 用户看方案可能看很久，这期间「卡住」计时必须暂停
           disarmStuckWatch();
-          await showPlanConfirm(planData.plan);
+          if (!await showPlanConfirm(planData.plan)) {
+            requestAnimationFrame(() => document.getElementById("generate-btn")?.focus({preventScroll:true}));
+            showToast("已返回修改，未提交制卡。");
+            return;
+          }
           // 用户确认后，重新显示遮罩并恢复计时器
           loading.style.display = "flex";
           // 正式流式生成重新给完整的 120 秒
@@ -3663,14 +3727,21 @@ async function handleGenerate() {
             const sec = Math.floor((Date.now() - _t0) / 1000);
             if (_subEl) _subEl.textContent = `已用 ${sec} 秒 · 正在整理卡片`;
           }, 1000);
+        } else {
+          showToast("方案暂不可用，未提交制卡。请稍后重试。", "error");
+          return;
         }
       } catch (e) {
-        // 方案生成失败（模型繁忙/网络抖动/超时）——静默跳过，直接进入正式生成
-        console.warn("拆卡方案生成失败，跳过确认环节:", e);
+        if (ctrl.signal.aborted) return;
+        showToast("未能读取方案，未提交制卡。请检查网络后重试。", "error");
+        return;
       }
     }
+    if (state._genUserAborted) return;
 
-    stepText.textContent = "正在建立流式制卡引擎...";
+    assertWaiting(ctrl.signal);
+    stepText.textContent = "已提交材料，正在等待制卡结果…";
+    submitted = true;
 
     const resp = await fetch("/api/generate/stream", {
       method: "POST",
@@ -3700,10 +3771,8 @@ async function handleGenerate() {
       throw new Error(err.detail || "生成失败，请稍后重试");
     }
 
-    let activeTaskId = resp.headers.get("X-Task-ID") || "";
-    if (activeTaskId) {
-      localStorage.setItem("ankicraft_active_task_id", activeTaskId);
-    }
+    assertWaiting(ctrl.signal);
+    activeTaskId = rememberTask(resp.headers.get("X-Task-ID"));
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder("utf-8");
@@ -3726,22 +3795,20 @@ async function handleGenerate() {
       streamLoop:
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        assertWaiting(ctrl.signal);
+        buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+        if (done && !buffer) break;
         const lines = buffer.split("\n");
-        buffer = lines.pop();
+        buffer = done ? "" : lines.pop();
 
         for (const line of lines) {
           const trimmed = line.trim();
-          if (!trimmed.startsWith("data: ")) continue;
+          if (!trimmed.startsWith("data:")) continue;
           try {
-            const ev = JSON.parse(trimmed.slice(6));
-            if (!activeTaskId && ev.task_id) {
-              activeTaskId = ev.task_id;
-              localStorage.setItem("ankicraft_active_task_id", activeTaskId);
-            }
+            const ev = JSON.parse(trimmed.slice(5).trimStart());
+            if (!activeTaskId) activeTaskId = rememberTask(ev.task_id);
             if (ev.step === "error") {
-              throw new Error(ev.message || "生成遇到异常");
+              throw taskFailure(ev.message || "生成未完成，请先核对账户记录。");
             }
             if (typeof ev.percent === "number") {
               GEN_PROGRESS.set(Math.min(100, Math.max(0, ev.percent)));
@@ -3766,9 +3833,9 @@ async function handleGenerate() {
                 }
                 if (workersGrid && Array.isArray(ev.pilot.workers)) {
                   workersGrid.innerHTML = ev.pilot.workers.map((w, idx) => `
-                    <div class="worker-node-card is-running" id="worker-node-${w.id}" style="--idx: ${idx};">
+                    <div class="worker-node-card is-running" id="worker-node-${escapeHtml(w.id)}" style="--idx: ${idx};">
                       <div class="worker-node-head">
-                        <span class="worker-node-title" title="${w.title}">${w.title}</span>
+                        <span class="worker-node-title" title="${escapeHtml(w.title)}">${escapeHtml(w.title)}</span>
                         <span class="worker-status-badge">⚡</span>
                       </div>
                       <div class="worker-node-body">
@@ -3815,15 +3882,13 @@ async function handleGenerate() {
               handleAuditEvent(ev);
             }
           } catch (e) {
-            if (e.message && e.message.includes("生成遇到异常")) throw e;
+            if (!(e instanceof SyntaxError)) throw e;
           }
         }
+        if (done) break;
       }
     } catch (streamErr) {
-      if (streamErr.message && streamErr.message.includes("生成遇到异常")) {
-        throw streamErr;
-      }
-      console.warn("SSE 连接中断，正启用云端任务接管通道:", streamErr);
+      if (streamErr.terminal || ctrl.signal.aborted) throw streamErr;
     }
 
     // 关键兜底：如果 SSE 发生断流但后台任务有 TaskID，自动降级为短轮询取卡
@@ -3845,9 +3910,9 @@ async function handleGenerate() {
           }
           if (workersGrid && workersGrid.children.length === 0 && Array.isArray(pilot.workers)) {
             workersGrid.innerHTML = pilot.workers.map((w, idx) => `
-              <div class="worker-node-card is-running" id="worker-node-${w.id}" style="--idx: ${idx};">
+              <div class="worker-node-card is-running" id="worker-node-${escapeHtml(w.id)}" style="--idx: ${idx};">
                 <div class="worker-node-head">
-                  <span class="worker-node-title" title="${w.title}">${w.title}</span>
+                  <span class="worker-node-title" title="${escapeHtml(w.title)}">${escapeHtml(w.title)}</span>
                   <span class="worker-status-badge">⚡</span>
                 </div>
                 <div class="worker-node-body">
@@ -3882,29 +3947,21 @@ async function handleGenerate() {
       });
     }
 
-    if (!data || !data.cards || data.cards.length === 0) {
-      showToast("未能拆解出有效知识点，请调整材料后再试", "error");
-      return;
-    }
-
-    applyGeneratedResult(data);
+    assertWaiting(ctrl.signal);
+    applyGeneratedResult(requireCards(data));
+    if (activeTaskId) clearTask(activeTaskId);
     _succeeded = true;
-
   } catch (err) {
-    if (err.name === "AbortError") {
-      // [F-03] 用户点「强制关闭」时 forceAbortGeneration 已给过提示，
-      // 这里静默；真正的网络超时才弹错误提示。
-      if (!state._genUserAborted) {
-        showToast("生成超时了，可能是网络或模型服务繁忙，请稍后重试", "error");
-      }
-    } else if (err.message !== "请先登录") {
-      showToast("生成失败: " + err.message, "error");
+    if (err.terminal && activeTaskId) clearTask(activeTaskId);
+    if (!ctrl.signal.aborted && err.message !== "请先登录") {
+      const unknown = submitted && !activeTaskId && !err.terminal && (err.name === "AbortError" || err.name === "TypeError");
+      showToast(unknown ? "未确认生成结果。请先核对账户记录，避免重复提交。" : err.message, "error", 5500);
     }
   } finally {
-    localStorage.removeItem("ankicraft_active_task_id");
     clearInterval(state._loadTimer);
     disarmStuckWatch();
     state._genAbortCtrl = null;
+    showTaskAction();
     if (_subEl) _subEl.textContent = LOADING_SUB_DEFAULT;
 
     if (_succeeded) {
@@ -3948,7 +4005,7 @@ function renderCards() {
     const regenBtn = document.createElement("button");
     regenBtn.className = "card-act-btn";
     regenBtn.innerHTML = ICONS.regen;
-    regenBtn.title = "单卡免费重修";
+    regenBtn.title = "重修这张卡";
     regenBtn.addEventListener("click", (e) => { e.stopPropagation(); regenerateSingleCard(index); });
 
     const delBtn = document.createElement("button");
@@ -3957,6 +4014,12 @@ function renderCards() {
     delBtn.title = "删除此卡";
     delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteCard(index); });
 
+    const flipBtn = document.createElement("button");
+    flipBtn.type = "button";
+    flipBtn.className = "card-act-btn flip-one";
+    flipBtn.textContent = "答案";
+    flipBtn.setAttribute("aria-label", `翻转第 ${index+1} 张卡片`);
+    actBar.appendChild(flipBtn);
     actBar.appendChild(editBtn);
     actBar.appendChild(regenBtn);
     actBar.appendChild(delBtn);
@@ -3980,14 +4043,18 @@ function renderCards() {
     inner.appendChild(backFace);
     item.appendChild(inner);
 
-    // 翻转事件绑定
-    frontFace.addEventListener("click", () => {
-      inner.classList.add("flipped");
-      // 翻到背面时才重挂一次：背面要回放「你选了什么 / 排成什么样」，
-      // 而它是和正面同时渲染的，那一刻用户还没作答。
-      if (isIxTemplate()) remountIx(backFace);
-    });
-    backFace.addEventListener("click", () => inner.classList.remove("flipped"));
+    const setFace = back => {
+      inner.classList.toggle("flipped",back);
+      frontFace.inert = back;
+      backFace.inert = !back;
+      flipBtn.setAttribute("aria-pressed",String(back));
+      flipBtn.textContent = back ? "题面" : "答案";
+      if (back && isIxTemplate()) remountIx(backFace);
+    };
+    setFace(false);
+    flipBtn.addEventListener("click", () => setFace(!inner.classList.contains("flipped")));
+    frontFace.addEventListener("click", () => setFace(true));
+    backFace.addEventListener("click", () => setFace(false));
 
     // 填空遮罩交互（三套挖空模板：荧光高亮 / Prettify 填空 都要能点开）
     if (state.cardType === "cloze" || state.templateId === "cloze_highlight"
@@ -4434,15 +4501,17 @@ function enterEditMode(index) {
   });
 }
 
-/* ---------- 单卡免费重修 ---------- */
+/* ---------- 单卡重修 ---------- */
 async function regenerateSingleCard(index) {
-  if (state.freeRegen <= 0) {
-    showToast("您的 5 次免费重修机会已用尽，可通过卡券充值获取额外额度！", "error");
-    return;
-  }
-  const card = state.cards[index];
-  const confirmRegen = await showConfirm(`确定对第 ${index+1} 张卡片进行免费重新生成吗？(剩余 ${state.freeRegen} 次)`, { title: "免费重修" });
-  if (!confirmRegen) return;
+  if (!isLoggedIn()) return openLoginModal("登录后可使用单卡重修。");
+  if (state.regenBusy) return;
+  const card = state.cards[index], session = authState.token;
+  if (!card) return;
+  const approved = await showConfirm(
+    `重修第 ${index+1} 张卡片？每个账号累计前 5 次免费，所有卡包共用。第 6 次起每次 1 积分，实际费用由服务器按账号记录结算。`,
+    {title:"单卡重修", confirmText:"确认重修，最多 1 积分"});
+  if (!approved || session !== authState.token || state.cards[index] !== card) return;
+  state.regenBusy = true;
 
   // 单卡重修原先没有任何进行中反馈——按钮点下去只是「静住」几秒，
   // 用户无法区分「在处理」与「点了没反应」。这里挂一个小型旋转指示器
@@ -4466,6 +4535,7 @@ async function regenerateSingleCard(index) {
       })
     }, 60000);
     const data = await resp.json();
+    if (session !== authState.token) return;
     // 先判服务端错误，再判业务数据。原实现只看 data.card，于是 402（免费额度
     // 用完/积分不足）、500（后端异常）这些情况下 spinner 静默消失、一句提示都没有，
     // 用户完全无法区分「失败」与「点了没反应」，而且免费次数不会减少——
@@ -4479,16 +4549,23 @@ async function regenerateSingleCard(index) {
       return;
     }
     if (data.card) {
-      state.cards[index] = data.card;
-      state.freeRegen -= 1;
+      state.freeRegen = Number.isInteger(data.free_left) ? data.free_left : null;
+      if (Number.isFinite(data.quota)) state.quota = data.quota;
       updateQuotaDisplay();
-      renderCards();   // 重建列表，指示器随之消失
+      if (data.charged && !Number.isFinite(data.quota)) void initQuota();
+      const current = state.cards.indexOf(card);
+      if (current < 0) return;
+      state.cards[current] = data.card;
+      renderCards();
       renderStudyCard();
-      showToast("已重新生成", "success");
+      showToast(data.charged ? `重修完成，扣除 ${data.charged} 积分。` : "重修完成，本次免费。", "success");
+    } else {
+      showToast("没有收到可用结果，请先核对账户记录。","error");
     }
   } catch (e) {
-    showToast("单卡重修失败: " + e.message, "error");
+    showToast("未确认重修结果。请先核对余额，避免重复提交。", "error");
   } finally {
+    state.regenBusy = false;
     // 必须在 finally 里收——401 分支是 return，走不到下面的正常路径。
     // 成功后 renderCards() 已重建 DOM，此处 remove 作用在游离节点上，无副作用。
     spin.remove();
@@ -4518,8 +4595,7 @@ function flipAllCards() {
   const inners = document.querySelectorAll("#card-list .card-inner");
   const anyFlipped = Array.from(inners).some(el => el.classList.contains("flipped"));
   inners.forEach(el => {
-    if (anyFlipped) el.classList.remove("flipped");
-    else el.classList.add("flipped");
+    if (el.classList.contains("flipped") === anyFlipped) el.closest(".card-item").querySelector(".flip-one").click();
   });
 }
 
@@ -4980,7 +5056,7 @@ function bindModals() {
   const planModal = document.getElementById("plan-modal");
   if (planModal) {
     planModal.addEventListener("click", (e) => {
-      if (e.target === planModal) planModal.style.display = "none";
+      if (e.target === planModal) document.getElementById("plan-skip")?.click();
     });
   }
 
@@ -4990,16 +5066,10 @@ function bindModals() {
 
   const GUIDES = {
     import: `
-      <div style="background:var(--bg-subtle); border:1px solid var(--border-subtle); border-radius:var(--r-md); padding:10px 12px; margin-bottom:12px; font-size:13px; line-height:1.5;">
-        <strong style="color:var(--text-primary)">💡 什么是 Anki？</strong><br>
-        <span style="color:var(--text-secondary)">Anki 是一款风靡全球的免费开源科学记忆卡片软件，基于艾宾浩斯间隔复习算法，帮你花最少的时间长久记住知识点。电脑、手机都能同步背诵。</span>
-      </div>
-      <strong>电脑端 1 秒直接导入：</strong><br>
-      1. 下载生成的 <code>.apkg</code> 文件后，直接<strong>双击文件</strong>；<br>
-      2. 电脑已安装的 Anki 会自动弹出“导入成功”提示，排版样式即刻生效！
-      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border-subtle); font-size:12.5px;">
-        还没安装 Anki 客户端？👉 <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600; text-decoration:underline;">前往 Anki 官网免费下载官方客户端 (Windows / Mac / Linux)</a>
-      </div>
+      <strong>导入到 Anki</strong>
+      <p>下载 .apkg，在 Anki 电脑端选择「文件 → 导入」，核对卡组名称和导入报告。</p>
+      <p>相同内容换版式后再导入时，Anki 可能保留原卡。请先备份，再试导少量笔记。</p>
+      <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">获取 Anki 电脑客户端</a>
     `,
     sync: `
       <strong>手机/平板极速同步：</strong><br>
@@ -5010,13 +5080,9 @@ function bindModals() {
       </div>
     `,
     license: `
-      <strong>开源合规与模板授权：</strong><br>
-      本卡组套用的排版模板均经过授权审核，只选用 <strong>MIT / CC0 等允许商用的协议</strong> 或<strong>团队原创</strong>模板，
-      不使用任何「非商用」协议的素材。卡片背面会保留规范的开源署名，你可以放心用于自己的学习与复习。
-      <br><br>
-      <strong>关于二次分发：</strong>
-      生成的 .apkg 是你自己的学习资料，可以自由备份、自用、分享给同学。
-      但其中的<strong>模板排版样式</strong>仍受原授权协议约束，请不要将模板单独抽取出来售卖。
+      <strong>按所选模板核对许可</strong>
+      <p>标注 CC BY 4.0 的模板在分发时须适当署名、附许可链接并说明改动。标注 MIT 的模板在分发全部或重要部分时须保留版权及许可声明。</p>
+      <p>卡片文字、插图和音频的权利需另行确认。可在<a href="/templates" target="_blank" rel="noopener">模板展厅</a>查看每套模板的许可。</p>
     `
   };
 
@@ -5606,7 +5672,35 @@ async function fetchApkgBlob(deckTitle) {
     } catch (_) { /* 响应体不是 JSON，用兜底文案 */ }
     return { error: msg };
   }
-  return { blob: await resp.blob() };
+  try { return { blob: await readDeckResponse(resp) }; }
+  catch (error) { return {error:error.message}; }
+}
+
+// 只检查服务器返回的本产品文件封装。避免把错误 HTML、返回片段或中断响应保存成 .apkg。
+// 不在浏览器里展开数据库。笔记内容与真实导入仍由打包器及 Anki 验证。
+async function readDeckResponse(response) {
+  const incomplete = () => new Error("没有收到完整卡包，未开始下载。请检查网络后重新导出。");
+  const type = response.headers.get("content-type") || "";
+  if (response.status !== 200 || !/^application\/(?:octet-stream|zip|x-apkg|x-anki-package)(?:\s*;|$)/i.test(type)) throw incomplete();
+  const file = await response.blob();
+  const length = Number(response.headers.get("content-length"));
+  if (file.size < 64 || (length > 0 && !response.headers.get("content-encoding") && length !== file.size)) throw incomplete();
+  const first = new DataView(await file.slice(0,4).arrayBuffer());
+  if (first.getUint32(0,true) !== 0x04034b50) throw incomplete();
+  // 末尾的 ZIP 目录记录包含目录偏移、字节数、条目数和注释长度。
+  const tail = new DataView(await file.slice(-65557).arrayBuffer());
+  for (let pos = tail.byteLength - 22; pos >= 0; pos--) {
+    if (tail.getUint32(pos,true) !== 0x06054b50) continue;
+    if (pos + 22 + tail.getUint16(pos + 20,true) !== tail.byteLength) continue;
+    const end = file.size - tail.byteLength + pos;
+    const directory = tail.getUint32(pos+16,true);
+    const size = tail.getUint32(pos+12,true);
+    if (tail.getUint16(pos+10,true) < 2 || directory + size !== end || size < 92) throw incomplete();
+    const header = new DataView(await file.slice(directory,directory+4).arrayBuffer());
+    if (header.getUint32(0,true) !== 0x02014b50) throw incomplete();
+    return file;
+  }
+  throw incomplete();
 }
 
 /* ---------- 直接发送到 Anki（免下载） ----------
@@ -6483,7 +6577,7 @@ function onbStart(force) {
   onb.raf = requestAnimationFrame(onbTick);
 }
 
-/* 首次进入自动弹一次；/app?guide=1（从手册页跳回来）强制弹。 */
+/* 引导由手册深链或页面上的帮助入口打开。 */
 document.addEventListener("DOMContentLoaded", function () {
   let force = false;
   try {
@@ -6498,25 +6592,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   } catch (e) { /* 老浏览器没有 URLSearchParams */ }
 
-  // 晚一点再弹：等登录门禁、演示卡、模板网格都渲染完。
-  // 否则量到的是布局前的矩形，聚光灯会飘到别处。
-  setTimeout(function () {
-    if (force) { onbStart(true); return; }
-
-    // 🔴 为什么要「轮询等弹窗关掉」而不是判断一次就放弃：
-    //    深链 /app?login=1、?pricing=1 会直接开一个弹窗，那时它是开着的。
-    //    一次性判断会让引导**永远不出现**——而恰恰是第一次来的人最需要它。
-    //    所以这里每隔 700ms 再看一次，用户关掉弹窗的那一刻引导就接上。
-    //    上限 20 次（约 14 秒），免得用户半小时后才关页面、引导突然蹦出来吓人一跳。
-    let tries = 0;
-    const timer = setInterval(function () {
-      if (onb) { clearInterval(timer); return; }
-      if (++tries > 20) { clearInterval(timer); return; }
-      if (anyModalOpen()) return;
-      clearInterval(timer);
-      onbStart(false);
-    }, 700);
-  }, force ? 400 : 900);
+  if (force) requestAnimationFrame(() => onbStart(true));
 
   const again = document.getElementById("foot-restart-guide");
   if (again) {

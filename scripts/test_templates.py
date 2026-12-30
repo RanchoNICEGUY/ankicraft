@@ -69,7 +69,13 @@ def build_and_read(template_id: str) -> dict:
     db.write_bytes(db_bytes)
     con = sqlite3.connect(str(db))
     models = json.loads(con.execute("SELECT models FROM col").fetchone()[0])
+    # 仅检查模型/笔记会漏掉可选词典为空时生成零张卡的故障。
+    note_count, card_count = con.execute(
+        "SELECT (SELECT count(*) FROM notes), (SELECT count(*) FROM cards)"
+    ).fetchone()
     con.close()
+    check("%-18s 正面有效、词典留空仍能生成卡片" % template_id,
+          note_count == card_count == 1)
     model = list(models.values())[0]
     model["__nemes__"] = names
     return model
@@ -106,6 +112,16 @@ def main():
         # 词典槽位：每个模板背面都要有，否则「词汇卡 + 该模板」会看不到词典块
         check("%-18s 背面含词典槽位" % tid,
               "{{Dict}}" in tmpl["afmt"] or "{{#Dict}}" in tmpl["afmt"])
+
+        check("%-18s 模板逐项声明许可" % tid,
+              tpl.get("license", "").startswith(("MIT", "CC-BY-4.0")))
+        if tpl.get("license", "").startswith("MIT"):
+            check("%-18s 含 MIT 许可正文" % tid,
+                  "Permission is hereby granted" in tmpl["afmt"]
+                  and "IN NO EVENT SHALL" in tmpl["afmt"])
+        else:
+            check("%-18s 含 CC BY 4.0 许可地址" % tid,
+                  "https://creativecommons.org/licenses/by/4.0/" in tmpl["afmt"])
 
         # prettify 专项
         if tid.startswith("prettify"):

@@ -1118,10 +1118,12 @@
       if (!li) {
         return;
       }
-      if (skipClick) {
+      // 只跳过刚刚拖动附带的鼠标点击。键盘激活不依赖上一次拖动是否产生 click。
+      if (skipClick && e.detail !== 0) {
         skipClick = false;
         return;
       }
+      skipClick = false;
       onItemClick(li);
     });
 
@@ -1138,6 +1140,7 @@
         if (!li) {
           return;
         }
+        skipClick = false;
         pressEl = li;
         pressY = e.clientY;
       });
@@ -1180,7 +1183,7 @@
         }
       });
 
-      var endDrag = function () {
+      var endDrag = function (e) {
         if (dragEl) {
           removeClass(dragEl, "is-dragging");
           dragEl.style.transform = "";
@@ -1193,7 +1196,7 @@
           allKids[m].style.transition = "";
         }
         if (dragging) {
-          skipClick = true;
+          skipClick = e.type === "pointerup";
           persist();
         }
         pressEl = null;

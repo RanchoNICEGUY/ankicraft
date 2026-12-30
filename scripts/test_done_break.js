@@ -36,6 +36,8 @@ const dom = new JSDOM(html, {
   runScripts: "outside-only",
   pretendToBeVisual: true,
   beforeParse(window) {
+    // jsdom 不提供流解码器，直接使用 Node 的原生实现。
+    window.TextDecoder = TextDecoder;
     window.Response = window.Response || function () {};
     window.Response.prototype.json = function () { return Promise.resolve({}); };
     window.Headers = window.Headers || function () {};
@@ -131,6 +133,8 @@ console.log("== done 立即渲染回归（不等流关闭） ==");
     clearTimeout(watchdog);
 
     check("前端在 done 后立即 break（未被流拖尾卡住）", true, "正常完成");
+    check("只提交一次生成，只读取一次流", streamFetchCount === 1 && readCount === 1,
+      `POST=${streamFetchCount}, read=${readCount}`);
     check("卡片已渲染到 state（2 张）",
       T.state && T.state.cards && T.state.cards.length === 2,
       "len=" + (T.state && T.state.cards ? T.state.cards.length : 0));
