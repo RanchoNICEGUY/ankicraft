@@ -1341,6 +1341,84 @@ def regen_used(email: str) -> int:
     return int(row["n"]) if row else 0
 
 
+class RegenPriceChanged(Exception):
+    """本次只允许免费处理，剩余次数已经变化。"""
+
+
+def _regen_change(change):
+    """在同一个短事务里更新重修记录和积分，释放写锁后才能请求模型。"""
+    with _conn() as c:
+        if c.in_transaction:
+            # sqlite3 的 autocommit=False 已经自动开始事务。先取得写锁，
+            # 不改任何一行，提交和回滚交给外层连接上下文。
+            c.execute("UPDATE regen_log SET charged = charged WHERE 0")
+            return change(c)
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            result = change(c)
+            c.execute("COMMIT")
+            return result
+        except BaseException:
+            if c.in_transaction:
+                c.execute("ROLLBACK")
+            raise
+
+
+def claim_regen(email: str, *, commit_free: bool = False, max_charge=None) -> tuple:
+    """收费须先预扣并记账。免费结果只在完成后登记，名额变化时禁止自动转收费。"""
+    def claim(c):
+        row = c.execute(
+            "SELECT COUNT(*) AS n FROM regen_log WHERE email = ? AND charged = 0",
+            (email,),
+        ).fetchone()
+        used = int(row["n"])
+        if used < FREE_REGEN_LIMIT:
+            if not commit_free:
+                return None, 0.0, FREE_REGEN_LIMIT - used
+            charged = 0.0
+        else:
+            charged = float(REGEN_PRICE)
+            if commit_free or (max_charge is not None and charged > max_charge):
+                raise RegenPriceChanged()
+            debit = c.execute(
+                "UPDATE users SET quota = quota - ? WHERE email = ? AND quota >= ?",
+                (charged, email, charged),
+            )
+            if debit.rowcount != 1:
+                raise InsufficientQuota("重修积分不足")
+        entry = c.execute(
+            "INSERT INTO regen_log (email, charged, created_at) "
+            "SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE email = ?)",
+            (email, charged, int(time.time()), email),
+        )
+        if entry.rowcount != 1 or entry.lastrowid is None:
+            raise RuntimeError("重修记录未写入")
+        return int(entry.lastrowid), charged, max(0, FREE_REGEN_LIMIT - used - 1)
+
+    return _regen_change(claim)
+
+
+def release_paid_regen(email: str, entry_id: int, charged: float) -> None:
+    """只撤销本次付费预留。记录不匹配时不退款，撤销失败则保留账目。"""
+    if not entry_id or charged <= 0:
+        raise RuntimeError("不是有效的付费预留")
+
+    def release(c):
+        entry = c.execute(
+            "DELETE FROM regen_log WHERE id = ? AND email = ? AND charged = ?",
+            (entry_id, email, charged),
+        )
+        if entry.rowcount != 1:
+            raise RuntimeError("无法确认本次重修预留")
+        credit = c.execute(
+            "UPDATE users SET quota = quota + ? WHERE email = ?", (charged, email)
+        )
+        if credit.rowcount != 1:
+            raise RuntimeError("重修退款未写入")
+
+    _regen_change(release)
+
+
 def regen_record(email: str, charged: float = 0.0) -> None:
     """记一次重修。charged=0 表示这次消耗的是免费额度。"""
     with _conn() as c:

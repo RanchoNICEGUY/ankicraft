@@ -25,12 +25,12 @@ import mimetypes
 from urllib.parse import quote as _urlquote
 # 自托管字体必须以正确 MIME 提供，否则 Chrome/Firefox 会因 MIME 不符拒载 @font-face。
 mimetypes.add_type("font/woff2", ".woff2")
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Request, BackgroundTasks
 from fastapi.responses import FileResponse, Response, RedirectResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictFloat, StrictInt
 
 from app import config
 from app import templates_repo
@@ -313,6 +313,8 @@ class RegenerateRequest(BaseModel):
     detail_mode: str = "brief"   # brief | detailed
     instruction: str = ""        # 修改诉求：更简练/更详细/换个问法（可选）
     context: str = ""            # 上下文（原始文本片段，可选）
+    # 仅接受数字。省略沿用原价，显式传空值、布尔值、数字字符串均拒绝。
+    max_charge: Union[StrictInt, StrictFloat] = Field(default_factory=lambda: float(auth.REGEN_PRICE))
 
 
 class ExportRequest(BaseModel):
@@ -946,40 +948,31 @@ async def api_apkg_enhance(
     )
 
 
+def _study_fields(card: dict, kind: str) -> tuple:
+    """只比较会显示的学习内容。选择题的随机排列不能单独算一次改进。"""
+    fields = ["front", "back"]
+    if kind == "vocab":
+        fields.append("example")
+    values = tuple(" ".join(str(card.get(key) or "").split()) for key in fields)
+    field = {"choice": "options", "match": "pairs", "order": "items"}.get(kind)
+    if not field:
+        return values
+    rows = [row.strip() for row in str(card.get(field) or "").splitlines() if row.strip()]
+    if kind == "choice":
+        rows = [re.sub(r"^\*\s*", "*", row) for row in rows]
+    elif kind == "match":
+        rows = [re.sub(r"\s*::\s*", "::", row) for row in rows]
+    return values + tuple(rows if kind == "order" else sorted(rows))
+
+
 @app.post("/api/regenerate_card")
 def regenerate_card(req: RegenerateRequest, request: Request):
-    """单卡重生成：按修改诉求重新生成一张卡，替换原卡。
-
-    🔴 服务端限额（2026-09-23 修，原本是一个可无限白跑模型的缺口）
-    前端 state.freeRegen 只是一个 localStorage 计数器，纯体验层；
-    服务端原本**既不计数也不计费**——直接循环打这个接口就能无限次触发
-    真实模型调用（每次 max_tokens=800），与 /api/generate 里
-    「必须在调用 AI 之前预扣积分」的原则形成明显缺口。
-
-    现在的规则（与前端「免费重修 5 次」文案对齐，并给付费用户留出路）：
-      · 每账号累计前 auth.FREE_REGEN_LIMIT 次免费；
-      · 超出后每次扣 auth.REGEN_PRICE 积分（1 积分 = 1 张卡，重修正好产 1 张卡）；
-      · 积分不足返回 402，且**在调用模型之前**就拒绝，不产生任何 API 花费；
-      · 模型调用失败则退还预扣积分。
-    """
+    """每账号累计前五次免费。已确认免费的本次请求不会自动转为收费。"""
     user = _auth_user(request)
     if user is None:
         raise HTTPException(status_code=401, detail="请先登录后再使用重修功能")
 
     email = user["email"]
-    free_used = auth.regen_used(email)
-    charged = 0.0
-    if free_used >= auth.FREE_REGEN_LIMIT:
-        charged = float(auth.REGEN_PRICE)
-        try:
-            auth.reserve_quota(email, charged)
-        except auth.InsufficientQuota:
-            raise HTTPException(
-                status_code=402,
-                detail=("免费重修次数已用完，继续重修每次消耗 %g 积分；"
-                        "当前积分不足，请先充值" % charged),
-            )
-
     import json
     from app.card_generator import regen_format_spec, merge_regenerated
     from app.llm_client import generate as llm_generate
@@ -1019,46 +1012,67 @@ def regenerate_card(req: RegenerateRequest, request: Request):
         ),
     }]
 
+    max_charge = req.max_charge
+    if max_charge not in (0.0, auth.REGEN_PRICE):
+        raise HTTPException(status_code=422, detail="请核对本次允许的最高费用。")
+    changed = "免费重修次数已变化。本次未扣积分，请核对费用后再决定是否重修。"
+    try:
+        entry_id, charged, free_left = auth.claim_regen(email, max_charge=max_charge)
+    except auth.RegenPriceChanged:
+        raise HTTPException(status_code=409, detail=changed) from None
+    except auth.InsufficientQuota:
+        raise HTTPException(
+            status_code=402,
+            detail=("免费重修次数已用完，继续重修每次消耗 %g 积分。"
+                    "当前积分不足，请先充值" % auth.REGEN_PRICE),
+        ) from None
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="暂时无法确认重修记录，尚未请求模型，请先核对次数和余额。",
+        ) from None
+
     try:
         raw = llm_generate(messages, max_tokens=800, temperature=0.4)
-
-        # 🔴 new_card 必须**先初始化再赋值**：
-        #    它只在 try 体内被赋值，一旦 json.loads 失败走进 except，
-        #    下面 is_vocab 分支读 new_card 就会抛 NameError → 500。
-        #    而走 except 是常态——模型习惯性返回 ```json ... ```，
-        #    旧代码的 raw.strip().strip("```") 只剥反引号，剥不掉 "json" 这三个字母。
-        new_card = {}
-        try:
-            new_card = json.loads(raw.strip().strip("`").removeprefix("json").strip())
-            if not isinstance(new_card, dict):
-                new_card = {}
-        except Exception:
-            new_card = {}
-
-        # 合并走 card_generator 的统一归一化：
-        # 旧实现只搬 front/back 两个字段，重修一张选择题会得到一张
-        # 「有题干、没选项」的废卡——结构化字段被静默丢掉，用户只看到卡变空。
+        new_card = json.loads(raw.strip().strip("`").removeprefix("json").strip())
+        if not isinstance(new_card, dict) or not new_card:
+            raise ValueError("未获得可用的重修内容")
+        if any(key in new_card and not isinstance(new_card[key], str)
+               for key in ("front", "back", "example")):
+            raise ValueError("卡片字段格式错误")
         result_card = merge_regenerated(card, ctype, new_card)
-
-        # 重新质检
-        quality = check_cards([result_card])
+        if not isinstance(result_card, dict) or _study_fields(result_card, ctype) == _study_fields(card, ctype):
+            raise ValueError("未获得有效的卡片改动")
+        quality = check_cards([{**result_card, "type": ctype}])
+        if quality["failed"]:
+            raise ValueError("重修内容未通过检查")
     except Exception:
-        # 失败：把预扣的积分退回去，别让用户为一次失败的调用付费
-        if charged > 0:
+        if charged:
             try:
-                auth.refund_quota(email, charged)
+                auth.release_paid_regen(email, entry_id, charged)
             except Exception:
-                pass
-        raise
+                raise HTTPException(
+                    status_code=503,
+                    detail="重修未完成，积分恢复情况未确认。请联系人工核对，请勿重复提交。",
+                ) from None
+        raise HTTPException(
+            status_code=500,
+            detail="重修未完成，本次未消耗免费次数或积分。",
+        ) from None
 
-    try:
-        auth.regen_record(email, charged)
-    except Exception:
-        pass
+    if not charged:
+        try:
+            _, _, free_left = auth.claim_regen(email, commit_free=True)
+        except auth.RegenPriceChanged:
+            raise HTTPException(status_code=409, detail=changed) from None
+        except Exception:
+            raise HTTPException(
+                status_code=503,
+                detail="免费重修记录未确认，本次未扣积分，请先核对次数。",
+            ) from None
 
     return {"card": result_card, "quality": quality,
-            "charged": charged,
-            "free_left": max(0, auth.FREE_REGEN_LIMIT - free_used - (0 if charged else 1))}
+            "charged": charged, "free_left": free_left}
 
 
 def _unlink_quiet(path: str) -> None:
