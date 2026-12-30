@@ -63,6 +63,44 @@ async function test(name, exercise) {
 }
 
 async function main() {
+  await test("本页评分、再练、隐藏面与键盘边界", async ({w, state, byId, calls}) => {
+    const summary = () => byId("study-session-summary").textContent;
+    const flip = byId("study-flip");
+    const next = byId("study-practice-next");
+    const key = (target, code, options = {}) => target.dispatchEvent(
+      new w.KeyboardEvent("keydown", { bubbles:true, cancelable:true, code, ...options })
+    );
+    state.cards = [{front:"一", back:"甲"}, {front:"二", back:"乙"}];
+    state.cardType = "qa";
+    state.templateId = "modern_qa";
+    const before = calls.length;
+    w.document.querySelector(".view-btn[data-view=study]").click();
+    assert.equal(w.document.activeElement, flip);
+    assert.equal(byId("study-back-content").getAttribute("aria-hidden"), "true");
+    assert.equal(next.disabled, true);
+    flip.click();
+    assert.equal(byId("study-front-content").inert, true);
+    for (const opts of [{ctrlKey:true}, {shiftKey:true}, {repeat:true}, {isComposing:true}]) {
+      key(flip, "Digit1", opts);
+    }
+    key(byId("input-text"), "Digit1");
+    assert.equal(state.studyIndex, 0);
+    key(flip, "Digit1");
+    assert.equal(summary(), "已评 1 / 2 张 · 再练 1 张");
+    assert.equal(state.studyIndex, 1);
+    assert.equal(state.studyFlipped, false);
+    assert.equal(byId("study-back-content").inert, true);
+    next.click();
+    assert.equal(state.studyIndex, 0);
+    assert.equal(w.document.querySelector(".grade-btn.again").getAttribute("aria-pressed"), "true");
+    key(flip, "Digit3");
+    assert.equal(summary(), "已评 1 / 2 张 · 再练 0 张");
+    assert.equal(next.disabled, true);
+    key(flip, "Digit4");
+    assert.equal(summary(), "已评 2 / 2 张 · 再练 0 张");
+    assert.equal(calls.length, before);
+  });
+
   await test("文本与文档分别保留，只提交当前页签", async ({state, routes, handleGenerate, calls, generation, byId}) => {
     state.uploadedFile = {name:"sample.txt"};
     routes.set("/api/generate/stream", () => stream([result], "utf8", ""));

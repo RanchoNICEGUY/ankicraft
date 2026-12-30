@@ -564,19 +564,21 @@
             </div>
 
             <div class="study-keyboard-guide">
-              <span>点击卡片翻面</span>
-              <span>·</span>
-              <span>按 <kbd>←</kbd> <kbd>→</kbd> 切卡</span>
-              <span>·</span>
-              <span>按 <kbd>1</kbd> ~ <kbd>4</kbd> 标记掌握度</span>
+              <button type="button" class="study-reveal" id="study-flip"
+                aria-controls="study-card-inner" aria-pressed="false">查看答案</button>
+              <span>空格翻面，← → 切卡，1–4 评分</span>
             </div>
-
-            <div class="anki-grading-bar">
-              <button class="grade-btn again" data-grade="1"><span class="k-hint">1</span> 重来 (1分)</button>
-              <button class="grade-btn hard" data-grade="2"><span class="k-hint">2</span> 困难 (10分)</button>
-              <button class="grade-btn good" data-grade="3"><span class="k-hint">3</span> 良好 (1天)</button>
-              <button class="grade-btn easy" data-grade="4"><span class="k-hint">4</span> 简单 (4天)</button>
+            <div class="anki-grading-bar" role="group" aria-label="给当前卡片评分">
+              <button type="button" class="grade-btn again" data-grade="1"><span class="k-hint">1</span> 重来</button>
+              <button type="button" class="grade-btn hard" data-grade="2"><span class="k-hint">2</span> 困难</button>
+              <button type="button" class="grade-btn good" data-grade="3"><span class="k-hint">3</span> 良好</button>
+              <button type="button" class="grade-btn easy" data-grade="4"><span class="k-hint">4</span> 简单</button>
             </div>
+            <div class="study-review">
+              <span id="study-session-summary" role="status" aria-atomic="true"></span>
+              <button id="study-practice-next" type="button" disabled>再练一张</button>
+            </div>
+            <p class="study-review-note">选「重来」或「困难」的卡片可以再练。评分仅在本页有效，不改变 Anki 的复习计划。</p>
           </div>
         </div>
 

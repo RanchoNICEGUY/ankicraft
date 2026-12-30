@@ -5503,3 +5503,55 @@ html:has(body.anki-workshop) {
   .anki-workshop .help-fab-wrap { position: relative; inset: auto; margin: 0 auto 24px; }
   .anki-workshop .help-popover { position: fixed; right: 16px; bottom: 18px; max-height: calc(100dvh - 36px); overflow-y: auto; }
 }
+.anki-workshop .study-keyboard-guide {
+  justify-content: center;
+  gap: 10px 16px;
+  font-size: 12px;
+  text-align: center;
+}
+.anki-workshop .study-reveal,
+.anki-workshop #study-practice-next {
+  padding: 9px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.anki-workshop .study-reveal { font-size: 14px; }
+.anki-workshop .study-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.anki-workshop #study-practice-next:disabled {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  cursor: default;
+}
+.anki-workshop .study-review-note {
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.anki-workshop .grade-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+@media (max-width: 520px) {
+  .anki-workshop .study-stage-wrap { padding: 18px 12px; min-width: 0; }
+  .anki-workshop .study-review { justify-content: center; }
+  .anki-workshop .anki-grading-bar { gap: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .anki-workshop .grade-btn { padding-inline: 2px; min-height: 44px; }
+}

@@ -2782,10 +2782,12 @@ function bindDropzone() {
   });
 
   removeBtn.addEventListener("click", () => {
+    const restoreFocus = document.activeElement === removeBtn;
     state.uploadedFile = null;
     fileInput.value = "";
     parsedHint.style.display = "none";
     dropzone.style.display = "block";
+    if (restoreFocus) dropzone.focus();
     // 移除文件后收起参数区，回到渐进式初始态
     const paramMatrix = document.querySelector(".param-matrix");
     const actionFooter = document.querySelector(".action-footer");
@@ -2807,11 +2809,18 @@ function bindDropzone() {
       return;
     }
 
+    const keyboardUpload = document.activeElement === dropzone;
     state.uploadedFile = file;
     dropzone.style.display = "none";
     parsedHint.style.display = "flex";
     fileNameSpan.textContent = file.name;
     fileStatSpan.textContent = `${(file.size / 1024).toFixed(1)} KB · 准备就绪`;
+    if (keyboardUpload) {
+      parsedHint.tabIndex = -1;
+      parsedHint.setAttribute("role", "group");
+      parsedHint.setAttribute("aria-labelledby", "parsed-file-name parsed-file-stat");
+      parsedHint.focus();
+    }
     // 渐进式：文件就绪后展开卡片类型/模板/数量配置
     const paramMatrix = document.querySelector(".param-matrix");
     const actionFooter = document.querySelector(".action-footer");
@@ -4494,8 +4503,15 @@ function enterEditMode(index) {
   });
 
   editBox.querySelector(".save-btn").addEventListener("click", () => {
-    state.cards[index].front = editBox.querySelector(".edit-front").value.trim();
-    state.cards[index].back = editBox.querySelector(".edit-back").value.trim();
+    if (state.cards[index] !== card) return;
+    const front = editBox.querySelector(".edit-front").value.trim();
+    const back = editBox.querySelector(".edit-back").value.trim();
+    if (front !== card.front || back !== card.back) {
+      practiceMarks.delete(card);
+      if (state.studyIndex === index) state.studyFlipped = false;
+      card.front = front;
+      card.back = back;
+    }
     renderCards();
     renderStudyCard();
   });
@@ -4582,6 +4598,7 @@ async function regenerateSingleCard(index) {
       if (data.charged && !Number.isFinite(data.quota)) void initQuota();
       const current = state.cards.indexOf(card);
       if (current < 0) return;
+      if (state.studyIndex === current) state.studyFlipped = false;
       state.cards[current] = data.card;
       renderCards();
       renderStudyCard();
@@ -4605,6 +4622,7 @@ async function regenerateSingleCard(index) {
 async function deleteCard(index) {
   const ok = await showConfirm(`确定删除第 ${index+1} 张卡片吗？`, { title: "删除卡片", confirmText: "删除", danger: true });
   if (ok) {
+    if (index <= state.studyIndex) state.studyFlipped = false;
     state.cards.splice(index, 1);
     if (state.cards.length === 0) {
       document.getElementById("card-workshop").style.display = "none";
@@ -4676,6 +4694,37 @@ function openImageZoom(src, alt) {
 /* ==========================================================================
    沉浸背卡器模式 (Study Mode Logic)
    ========================================================================== */
+// 只按当前卡片对象保存练习记录。换牌组、重修或移除卡片都不会沿用旧评分。
+const practiceMarks = new WeakMap();
+function shouldPractice(card) {
+  const mark = practiceMarks.get(card);
+  return mark === "1" || mark === "2";
+}
+
+function updatePractice() {
+  const current = state.cards[state.studyIndex];
+  const marked = state.cards.filter(card => practiceMarks.has(card)).length;
+  const waiting = state.cards.filter(shouldPractice).length;
+  document.getElementById("study-session-summary").textContent =
+    `已评 ${marked} / ${state.cards.length} 张 · 再练 ${waiting} 张`;
+  document.getElementById("study-practice-next").disabled = waiting === 0;
+  for (const button of document.querySelectorAll("#pane-study .grade-btn")) {
+    button.setAttribute("aria-pressed", String(practiceMarks.get(current) === button.dataset.grade));
+  }
+}
+
+function syncStudyFace() {
+  const back = state.studyFlipped;
+  const flip = document.getElementById("study-flip");
+  flip.setAttribute("aria-pressed", String(back));
+  flip.textContent = back ? "回到题面" : "查看答案";
+  for (const [id, hidden] of [["study-front-content", back], ["study-back-content", !back]]) {
+    const face = document.getElementById(id);
+    face.inert = hidden;
+    face.setAttribute("aria-hidden", String(hidden));
+  }
+}
+
 function bindViewSwitcher() {
   const streamBtn = document.querySelector(`.view-btn[data-view="stream"]`);
   const studyBtn = document.querySelector(`.view-btn[data-view="study"]`);
@@ -4690,13 +4739,28 @@ function bindViewSwitcher() {
     state.viewMode = "stream";
   });
 
-  studyBtn.addEventListener("click", () => {
+  const flip = document.getElementById("study-flip");
+  flip.addEventListener("click", () => toggleStudyFlip());
+  document.getElementById("study-practice-next").addEventListener("click", () => {
+    const count = state.cards.length;
+    for (let offset = 1; offset <= count; offset++) {
+      const i = (state.studyIndex + offset) % count;
+      if (!shouldPractice(state.cards[i])) continue;
+      state.studyIndex = i;
+      state.studyFlipped = false;
+      renderStudyCard();
+      flip.focus();
+      break;
+    }
+  });
+  studyBtn.addEventListener("click", event => {
     studyBtn.classList.add("active");
     streamBtn.classList.remove("active");
     streamPane.style.display = "none";
     studyPane.style.display = "block";
     state.viewMode = "study";
     renderStudyCard();
+    if (event.detail === 0) flip.focus();
   });
 
   // 背卡视窗点击翻转
@@ -4704,9 +4768,28 @@ function bindViewSwitcher() {
 
   // 4 个掌握度评分按钮
   document.querySelectorAll(".grade-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", event => {
       handleGrade(btn.dataset.grade);
+      if (event.detail === 0) flip.focus();
     });
+  });
+}
+
+// 在视图切换、重新评分或切题后，题面可能仍在屏幕外。卡片已可见时不打断阅读。
+function keepQuestionVisible() {
+  const area = document.querySelector("#pane-study .study-card-viewport");
+  if (!area || state.viewMode !== "study") return;
+  window.requestAnimationFrame(() => {
+    if (state.viewMode !== "study" || !state.cards.length || anyModalOpen()) return;
+    const rect = area.getBoundingClientRect();
+    if (!rect.height) return;
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const height = viewport?.height || window.innerHeight;
+    const shown = Math.min(top + height, rect.bottom) - Math.max(top, rect.top);
+    if (shown < Math.min(rect.height, height) * 0.85 || rect.top < top - 12) {
+      area.scrollIntoView({ block: "center", behavior: "instant" });
+    }
   });
 }
 
@@ -4729,6 +4812,8 @@ function renderStudyCard() {
   backEl.innerHTML = buildBackHtml(card);
 
   inner.classList.toggle("flipped", state.studyFlipped);
+  syncStudyFace();
+  updatePractice();
   // 换卡时直接落到新题面，避免上一次翻转短暂露出下一题的答案。
   if (!state.studyFlipped) {
     for (const face of [inner, frontEl, backEl]) {
@@ -4755,6 +4840,7 @@ function renderStudyCard() {
 
   // 互动题型：背卡视窗同样是 innerHTML 注入的，要显式挂运行时
   if (isIxTemplate()) mountIx(inner);
+  keepQuestionVisible();
 }
 
 function toggleStudyFlip(e) {
@@ -4764,6 +4850,7 @@ function toggleStudyFlip(e) {
   state.studyFlipped = !state.studyFlipped;
   const inner = document.getElementById("study-card-inner");
   inner.classList.toggle("flipped", state.studyFlipped);
+  syncStudyFace();
   // 翻到背面时重挂，让背面能回放用户的作答
   if (state.studyFlipped && isIxTemplate()) {
     remountIx(document.getElementById("study-back-content"));
@@ -4771,11 +4858,17 @@ function toggleStudyFlip(e) {
 }
 
 function handleGrade(grade) {
+  const card = state.cards[state.studyIndex];
+  if (!card || !["1", "2", "3", "4"].includes(grade)) return;
+  practiceMarks.set(card, grade);
   state.studyFlipped = false;
   if (state.studyIndex < state.cards.length - 1) {
     state.studyIndex += 1;
   } else {
-    showToast("恭喜！本轮卡片已全部背诵完毕！", "success");
+    const waiting = state.cards.filter(shouldPractice).length;
+    const done = state.cards.every(item => practiceMarks.has(item));
+    showToast(waiting ? `还有 ${waiting} 张卡片可以再练。` :
+      done ? "本轮已完成。" : "已回到第一张。", "success");
     state.studyIndex = 0;
   }
   renderStudyCard();
@@ -4783,28 +4876,38 @@ function handleGrade(grade) {
 
 function bindStudyKeyboard() {
   window.addEventListener("keydown", (e) => {
-    if (state.viewMode !== "study") return;
-    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
-
+    if (state.viewMode !== "study" || !state.cards.length || e.defaultPrevented ||
+        e.isComposing || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const studyControl = e.target.matches?.("#study-flip, #pane-study .grade-btn, #study-practice-next");
+    if (e.repeat) {
+      if (studyControl && (e.code === "Space" || e.code === "Enter")) e.preventDefault();
+      return;
+    }
+    if (anyModalOpen() || document.querySelector(".onb-mask")) return;
+    // 原生控件保留空格和回车。正文上的快捷键不接管输入、导航和互动题。
+    if (studyControl && e.code === "Space") return;
+    if (!studyControl && e.target.closest?.(
+      "input, textarea, select, button, a, summary, [contenteditable], [role=dialog], [role=button], .ix-root"
+    )) return;
     if (e.code === "Space") {
       e.preventDefault();
-      if (document.activeElement && typeof document.activeElement.blur === "function") {
-        document.activeElement.blur();
-      }
       toggleStudyFlip();
     } else if (e.code === "ArrowRight") {
+      e.preventDefault();
       if (state.studyIndex < state.cards.length - 1) {
         state.studyIndex++;
         state.studyFlipped = false;
         renderStudyCard();
       }
     } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
       if (state.studyIndex > 0) {
         state.studyIndex--;
         state.studyFlipped = false;
         renderStudyCard();
       }
     } else if (["Digit1", "Digit2", "Digit3", "Digit4"].includes(e.code)) {
+      e.preventDefault();
       const g = e.code.replace("Digit", "");
       handleGrade(g);
     }
